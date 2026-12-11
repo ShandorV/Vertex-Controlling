@@ -1,0 +1,4477 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>VERTEX CONTROLLING // Vertex &amp; Cyber Gojzu</title>
+  <style>
+    /* ==========================================================================
+       VERTEX CONTROLLING — RETRO HACKER / MATRIX TERMINAL THEME
+       Készítette: Vertex & Cyber Gojzu
+       ========================================================================== */
+    :root {
+      --bg-void: #030804;
+      --bg-terminal: #050c06;
+      --bg-panel: #081409;
+      --bg-input: #030a04;
+      --bg-hover: #0e2410;
+      --matrix-bright: #00ff41;
+      --matrix-mid: #00cc33;
+      --matrix-dim: #008f11;
+      --matrix-faint: rgba(0, 255, 65, 0.12);
+      --border-main: rgba(0, 255, 65, 0.35);
+      --border-bright: #00ff41;
+      --amber: #ffb000;
+      --amber-bg: rgba(255, 176, 0, 0.12);
+      --crimson: #ff2a55;
+      --crimson-bg: rgba(255, 42, 85, 0.14);
+      --cyan-accent: #00f0ff;
+      --cyan-bg: rgba(0, 240, 255, 0.09);
+      --glow-sm: 0 0 6px rgba(0, 255, 65, 0.45);
+      --glow-md: 0 0 14px rgba(0, 255, 65, 0.6);
+      --font-mono: 'Courier New', 'Lucida Console', Monaco, Consolas, monospace;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      background-color: var(--bg-void);
+      color: var(--matrix-bright);
+      font-family: var(--font-mono);
+      font-size: 13px;
+      line-height: 1.45;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* Matrix Rain Background Canvas */
+    #matrixCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 0;
+      pointer-events: none;
+      opacity: 0.22;
+      transition: opacity 0.3s ease;
+    }
+
+    body.rain-off #matrixCanvas {
+      opacity: 0;
+    }
+
+    /* CRT Scanlines Overlay */
+    .crt-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 95;
+      pointer-events: none;
+      background: linear-gradient(
+        rgba(18, 16, 16, 0) 50%,
+        rgba(0, 0, 0, 0.28) 50%
+      ), linear-gradient(
+        90deg,
+        rgba(255, 0, 0, 0.025),
+        rgba(0, 255, 0, 0.015),
+        rgba(0, 0, 255, 0.025)
+      );
+      background-size: 100% 3px, 6px 100%;
+    }
+
+    body.crt-off .crt-overlay {
+      display: none;
+    }
+
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: var(--bg-void);
+      border-left: 1px solid var(--border-main);
+    }
+    ::-webkit-scrollbar-thumb {
+      background: var(--matrix-dim);
+      border: 1px solid var(--matrix-bright);
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: var(--matrix-mid);
+    }
+
+    /* ==========================================================================
+       WELCOME SOMEX SPLASH / BOOT MODAL
+       ========================================================================== */
+    #somexSplash {
+      position: fixed;
+      inset: 0;
+      z-index: 200;
+      background: rgba(2, 6, 2, 0.96);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      backdrop-filter: blur(3px);
+      transition: opacity 0.3s ease, visibility 0.3s ease;
+    }
+
+    #somexSplash.hidden {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    .splash-terminal {
+      width: 100%;
+      max-width: 880px;
+      background: var(--bg-terminal);
+      border: 2px solid var(--matrix-bright);
+      box-shadow: 0 0 38px rgba(0, 255, 65, 0.32), inset 0 0 28px rgba(0, 255, 65, 0.08);
+      padding: 24px 28px;
+      position: relative;
+      max-height: 92vh;
+      overflow-y: auto;
+    }
+
+    .splash-terminal::before {
+      content: "[ VERTEX CONTROLLING OS v5.0 // VERTEX & CYBER GOJZU // WELCOME SOMEX ]";
+      position: absolute;
+      top: -11px;
+      left: 16px;
+      background: var(--bg-terminal);
+      padding: 0 8px;
+      font-size: 11px;
+      font-weight: bold;
+      color: var(--matrix-bright);
+      text-shadow: var(--glow-sm);
+    }
+
+    .somex-banner-wrap {
+      border: 1px solid var(--border-main);
+      background: rgba(0, 255, 65, 0.04);
+      padding: 18px 16px;
+      text-align: center;
+      margin-bottom: 16px;
+    }
+
+    .somex-title {
+      font-size: clamp(28px, 5vw, 46px);
+      font-weight: 900;
+      letter-spacing: 0.16em;
+      color: var(--matrix-bright);
+      text-shadow: 0 0 18px rgba(0, 255, 65, 0.75);
+      margin-bottom: 6px;
+    }
+
+    .somex-sub {
+      font-size: 12px;
+      color: var(--cyan-accent);
+      letter-spacing: 0.08em;
+      margin-bottom: 4px;
+    }
+
+    .somex-credits {
+      font-size: 11px;
+      font-weight: bold;
+      color: var(--amber);
+      letter-spacing: 0.12em;
+    }
+
+    .diag-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .diag-item {
+      background: var(--bg-input);
+      border: 1px solid rgba(0, 255, 65, 0.25);
+      padding: 9px 12px;
+      font-size: 11px;
+    }
+
+    .diag-item strong {
+      color: var(--cyan-accent);
+      display: block;
+      margin-bottom: 3px;
+    }
+
+    .splash-actions {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 10px;
+      margin-top: 10px;
+    }
+
+    .btn-enter {
+      background: rgba(0, 255, 65, 0.16);
+      border: 2px solid var(--matrix-bright);
+      color: var(--matrix-bright);
+      font-family: var(--font-mono);
+      font-size: 13px;
+      font-weight: 900;
+      padding: 11px 20px;
+      cursor: pointer;
+      letter-spacing: 0.08em;
+      text-shadow: var(--glow-sm);
+      transition: all 0.18s ease;
+    }
+
+    .btn-enter:hover {
+      background: var(--matrix-bright);
+      color: #020502;
+      box-shadow: var(--glow-md);
+      text-shadow: none;
+    }
+
+    .btn-enter.cyan {
+      border-color: var(--cyan-accent);
+      color: var(--cyan-accent);
+      background: rgba(0, 240, 255, 0.12);
+    }
+
+    .btn-enter.cyan:hover {
+      background: var(--cyan-accent);
+      color: #020502;
+    }
+
+    .btn-enter.amber {
+      border-color: var(--amber);
+      color: var(--amber);
+      background: rgba(255, 176, 0, 0.12);
+    }
+
+    .btn-enter.amber:hover {
+      background: var(--amber);
+      color: #020502;
+    }
+
+    /* ==========================================================================
+       APP SHELL, TOPBAR & TOOLBAR
+       ========================================================================== */
+    .app-shell {
+      position: relative;
+      z-index: 10;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .topbar {
+      background: rgba(5, 12, 6, 0.94);
+      border-bottom: 2px solid var(--border-bright);
+      padding: 10px 18px;
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.85);
+    }
+
+    .topbar-inner {
+      max-width: 1460px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .brand-title {
+      font-size: 17px;
+      font-weight: 900;
+      letter-spacing: 0.08em;
+      color: var(--matrix-bright);
+      text-shadow: var(--glow-sm);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .brand-badge {
+      font-size: 10px;
+      padding: 2px 7px;
+      border: 1px solid var(--amber);
+      color: var(--amber);
+      background: var(--amber-bg);
+      letter-spacing: 0.08em;
+    }
+
+    .brand-sub {
+      font-size: 11px;
+      color: var(--matrix-mid);
+      margin-top: 2px;
+    }
+
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .tool-box {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      background: var(--bg-input);
+      border: 1px solid var(--border-main);
+      padding: 4px 8px;
+    }
+
+    .tool-box label {
+      font-size: 11px;
+      color: var(--matrix-mid);
+      white-space: nowrap;
+    }
+
+    /* Inputs & Buttons */
+    input[type="text"],
+    input[type="number"],
+    select,
+    textarea {
+      background: var(--bg-input);
+      border: 1px solid var(--border-main);
+      color: var(--matrix-bright);
+      font-family: var(--font-mono);
+      font-size: 12px;
+      padding: 5px 7px;
+      outline: none;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    input[type="text"]:focus,
+    input[type="number"]:focus,
+    select:focus,
+    textarea:focus {
+      border-color: var(--matrix-bright);
+      box-shadow: var(--glow-sm);
+    }
+
+    input[type="number"] {
+      text-align: right;
+      width: 115px;
+    }
+
+    .btn {
+      background: var(--bg-panel);
+      border: 1px solid var(--border-main);
+      color: var(--matrix-bright);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 700;
+      padding: 5px 10px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      white-space: nowrap;
+    }
+
+    .btn:hover {
+      background: var(--bg-hover);
+      border-color: var(--matrix-bright);
+      box-shadow: var(--glow-sm);
+    }
+
+    .btn-sm {
+      padding: 3px 7px;
+      font-size: 11px;
+    }
+
+    .btn-primary {
+      background: rgba(0, 255, 65, 0.14);
+      border-color: var(--matrix-bright);
+    }
+
+    .btn-primary:hover {
+      background: var(--matrix-bright);
+      color: #020502;
+    }
+
+    .btn-amber {
+      border-color: var(--amber);
+      color: var(--amber);
+      background: var(--amber-bg);
+    }
+
+    .btn-amber:hover {
+      background: var(--amber);
+      color: #020502;
+    }
+
+    .btn-danger {
+      border-color: var(--crimson);
+      color: var(--crimson);
+      background: var(--crimson-bg);
+    }
+
+    .btn-danger:hover {
+      background: var(--crimson);
+      color: #ffffff;
+    }
+
+    /* ==========================================================================
+       6-MODULE NAVIGATION BAR
+       ========================================================================== */
+    .nav-bar {
+      background: rgba(4, 10, 5, 0.92);
+      border-bottom: 1px solid var(--border-main);
+      padding: 8px 18px;
+    }
+
+    .nav-tabs {
+      max-width: 1460px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 6px;
+    }
+
+    @media (max-width: 1120px) {
+      .nav-tabs {
+        grid-template-columns: repeat(3, 1fr);
+      }
+    }
+
+    @media (max-width: 640px) {
+      .nav-tabs {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .tab-btn {
+      background: var(--bg-input);
+      border: 1px solid var(--border-main);
+      color: var(--matrix-mid);
+      font-family: var(--font-mono);
+      padding: 8px 10px;
+      text-align: left;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      transition: all 0.15s ease;
+    }
+
+    .tab-btn span:first-child {
+      font-size: 12px;
+      font-weight: 900;
+    }
+
+    .tab-btn .tab-code {
+      font-size: 10px;
+      opacity: 0.8;
+    }
+
+    .tab-btn:hover {
+      background: var(--bg-hover);
+      color: var(--matrix-bright);
+      border-color: var(--matrix-bright);
+    }
+
+    .tab-btn.active {
+      background: rgba(0, 255, 65, 0.15);
+      border: 1px solid var(--matrix-bright);
+      border-bottom: 3px solid var(--matrix-bright);
+      color: var(--matrix-bright);
+      box-shadow: var(--glow-sm);
+    }
+
+    /* ==========================================================================
+       MAIN CONTAINER & MODULE SECTIONS
+       ========================================================================== */
+    .container {
+      width: 100%;
+      max-width: 1460px;
+      margin: 0 auto;
+      padding: 16px 18px 34px;
+      flex: 1;
+    }
+
+    .module-section {
+      display: none;
+    }
+
+    .module-section.active {
+      display: block;
+      animation: fadeIn 0.2s ease;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(3px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .module-header {
+      background: var(--bg-panel);
+      border: 1px solid var(--border-main);
+      border-left: 4px solid var(--matrix-bright);
+      padding: 12px 16px;
+      margin-bottom: 14px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .module-title h2 {
+      font-size: 15px;
+      font-weight: 900;
+      color: var(--matrix-bright);
+      text-shadow: var(--glow-sm);
+    }
+
+    .module-title p {
+      font-size: 12px;
+      color: var(--matrix-mid);
+      margin-top: 3px;
+    }
+
+    .preset-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .preset-label {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--amber);
+    }
+
+    /* ==========================================================================
+       LEARNING MODE: MÓDSZERTANI ÚTMUTATÓ & ÉLŐ BEHELYETTESÍTÉS
+       ========================================================================== */
+    .edu-panel {
+      background: rgba(3, 12, 6, 0.96);
+      border: 1px solid var(--cyan-accent);
+      border-left: 4px solid var(--cyan-accent);
+      padding: 14px 16px;
+      margin-bottom: 16px;
+      box-shadow: 0 0 16px rgba(0, 240, 255, 0.12);
+    }
+
+    body.learning-off .edu-panel {
+      display: none !important;
+    }
+
+    .edu-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding-bottom: 8px;
+      margin-bottom: 10px;
+      border-bottom: 1px dashed rgba(0, 240, 255, 0.35);
+    }
+
+    .edu-title {
+      font-size: 13px;
+      font-weight: 900;
+      color: var(--cyan-accent);
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+    }
+
+    .edu-grid {
+      display: grid;
+      grid-template-columns: 1.15fr 1fr;
+      gap: 14px;
+    }
+
+    @media (max-width: 980px) {
+      .edu-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .edu-block {
+      background: rgba(0, 20, 10, 0.65);
+      border: 1px solid rgba(0, 255, 65, 0.22);
+      padding: 10px 12px;
+    }
+
+    .edu-block h4 {
+      font-size: 11px;
+      font-weight: 900;
+      color: var(--amber);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      margin-bottom: 6px;
+    }
+
+    .edu-block p, .edu-block ul {
+      font-size: 12px;
+      color: #c8f7d4;
+      line-height: 1.5;
+    }
+
+    .edu-block ul {
+      padding-left: 16px;
+    }
+
+    .edu-block li {
+      margin-bottom: 3px;
+    }
+
+    .formula-box {
+      background: #020804;
+      border: 1px solid rgba(0, 240, 255, 0.35);
+      padding: 7px 10px;
+      margin: 5px 0;
+      font-size: 12px;
+      color: var(--cyan-accent);
+      font-weight: 700;
+      overflow-x: auto;
+    }
+
+    .live-sub-box {
+      margin-top: 10px;
+      background: rgba(0, 255, 65, 0.07);
+      border: 1px solid var(--matrix-bright);
+      padding: 9px 12px;
+    }
+
+    .live-sub-label {
+      font-size: 10px;
+      font-weight: 900;
+      color: var(--matrix-bright);
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      margin-bottom: 4px;
+      display: block;
+    }
+
+    .live-sub-math {
+      font-size: 12px;
+      color: #ffffff;
+      font-weight: 700;
+      word-break: break-word;
+    }
+
+    /* ==========================================================================
+       PANELS, GRIDS, FORMS, TABLES, KPI BOXES
+       ========================================================================== */
+    .grid-12 {
+      display: grid;
+      grid-template-columns: 440px 1fr;
+      gap: 16px;
+      align-items: start;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      align-items: start;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+      align-items: start;
+    }
+
+    @media (max-width: 1120px) {
+      .grid-12, .grid-3 {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 860px) {
+      .grid-2 {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .panel {
+      background: var(--bg-panel);
+      border: 1px solid var(--border-main);
+      padding: 14px;
+      margin-bottom: 16px;
+    }
+
+    .panel-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding-bottom: 8px;
+      margin-bottom: 10px;
+      border-bottom: 1px solid var(--border-main);
+    }
+
+    .panel-title {
+      font-size: 13px;
+      font-weight: 900;
+      color: var(--matrix-bright);
+    }
+
+    .panel-sub {
+      font-size: 11px;
+      color: var(--matrix-mid);
+    }
+
+    .form-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 6px 0;
+      border-bottom: 1px dashed rgba(0, 255, 65, 0.16);
+    }
+
+    .form-row:last-child {
+      border-bottom: none;
+    }
+
+    .form-label {
+      display: flex;
+      flex-direction: column;
+      gap: 1px;
+    }
+
+    .main-lbl {
+      font-size: 12px;
+      font-weight: 700;
+      color: #d8ffe0;
+    }
+
+    .sub-lbl {
+      font-size: 10px;
+      color: var(--matrix-mid);
+    }
+
+    .input-unit {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      flex-shrink: 0;
+    }
+
+    .unit-tag {
+      font-size: 11px;
+      color: var(--amber);
+      min-width: 34px;
+      text-align: left;
+      font-weight: 700;
+    }
+
+    /* Segmented toggle */
+    .segmented {
+      display: inline-flex;
+      border: 1px solid var(--border-main);
+    }
+
+    .segmented button {
+      background: var(--bg-input);
+      border: none;
+      color: var(--matrix-mid);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      padding: 4px 8px;
+      cursor: pointer;
+    }
+
+    .segmented button.active {
+      background: var(--matrix-bright);
+      color: #020502;
+      font-weight: 900;
+    }
+
+    /* KPI Cards */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .kpi-box {
+      background: var(--bg-terminal);
+      border: 1px solid var(--border-main);
+      padding: 12px 14px;
+    }
+
+    .kpi-box.highlight {
+      border: 1px solid var(--matrix-bright);
+      background: rgba(0, 255, 65, 0.08);
+      box-shadow: inset 0 0 18px rgba(0, 255, 65, 0.08);
+    }
+
+    .kpi-title {
+      font-size: 11px;
+      font-weight: 900;
+      text-transform: uppercase;
+      color: var(--matrix-mid);
+    }
+
+    .kpi-code {
+      font-size: 10px;
+      color: var(--cyan-accent);
+      margin-top: 2px;
+    }
+
+    .kpi-value {
+      font-size: 20px;
+      font-weight: 900;
+      color: var(--matrix-bright);
+      text-shadow: var(--glow-sm);
+      margin: 6px 0 3px;
+    }
+
+    .kpi-note {
+      font-size: 11px;
+      color: #bdf7c9;
+    }
+
+    /* Data Tables */
+    .data-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12px;
+    }
+
+    .data-table th,
+    .data-table td {
+      padding: 7px 8px;
+      border-bottom: 1px solid rgba(0, 255, 65, 0.2);
+      text-align: left;
+    }
+
+    .data-table th {
+      background: rgba(0, 255, 65, 0.08);
+      color: var(--matrix-bright);
+      font-weight: 900;
+      font-size: 11px;
+      text-transform: uppercase;
+    }
+
+    .data-table td.num,
+    .data-table th.num {
+      text-align: right;
+    }
+
+    .data-table tr:hover td {
+      background: rgba(0, 255, 65, 0.04);
+    }
+
+    .data-table tr.total-row td,
+    .data-table tfoot td {
+      background: rgba(0, 255, 65, 0.11);
+      font-weight: 900;
+      border-top: 1px solid var(--matrix-bright);
+      border-bottom: 2px solid var(--matrix-bright);
+    }
+
+    .formula-tag {
+      font-size: 11px;
+      color: var(--cyan-accent);
+    }
+
+    /* Badges */
+    .badge {
+      display: inline-block;
+      padding: 2px 7px;
+      font-size: 10px;
+      font-weight: 900;
+      border: 1px solid currentColor;
+      letter-spacing: 0.04em;
+    }
+
+    .badge-opt {
+      color: var(--matrix-bright);
+      background: rgba(0, 255, 65, 0.14);
+    }
+
+    .badge-warn {
+      color: var(--amber);
+      background: var(--amber-bg);
+    }
+
+    .badge-crit {
+      color: var(--crimson);
+      background: var(--crimson-bg);
+    }
+
+    .badge-neutral {
+      color: var(--cyan-accent);
+      background: var(--cyan-bg);
+    }
+
+    /* Charts Container */
+    .chart-wrap {
+      width: 100%;
+      overflow-x: auto;
+      background: #030904;
+      border: 1px solid rgba(0, 255, 65, 0.25);
+      padding: 10px;
+    }
+
+    .chart-wrap svg {
+      display: block;
+      width: 100%;
+      height: auto;
+      min-width: 560px;
+    }
+
+    /* Module 06 Ratio Filter & Cards */
+    .filter-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 14px;
+    }
+
+    .filter-btn {
+      background: var(--bg-input);
+      border: 1px solid var(--border-main);
+      color: var(--matrix-mid);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 700;
+      padding: 6px 12px;
+      cursor: pointer;
+    }
+
+    .filter-btn.active,
+    .filter-btn:hover {
+      background: rgba(0, 255, 65, 0.15);
+      border-color: var(--matrix-bright);
+      color: var(--matrix-bright);
+    }
+
+    .ratio-cards-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(315px, 1fr));
+      gap: 12px;
+    }
+
+    .ratio-card {
+      background: var(--bg-terminal);
+      border: 1px solid var(--border-main);
+      padding: 11px 13px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .ratio-card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+    }
+
+    .ratio-card-name {
+      font-size: 12px;
+      font-weight: 900;
+      color: var(--matrix-bright);
+    }
+
+    .ratio-card-val {
+      font-size: 18px;
+      font-weight: 900;
+      color: var(--matrix-bright);
+      text-shadow: var(--glow-sm);
+      margin-top: 2px;
+    }
+
+    .bar-track {
+      width: 100%;
+      height: 5px;
+      background: #020803;
+      border: 1px solid rgba(0, 255, 65, 0.25);
+    }
+
+    .bar-fill {
+      height: 100%;
+      background: var(--matrix-bright);
+      transition: width 0.25s ease;
+    }
+
+    .bar-fill.warn {
+      background: var(--amber);
+    }
+
+    .bar-fill.crit {
+      background: var(--crimson);
+    }
+
+    .ratio-card-formula {
+      font-size: 11px;
+      color: var(--cyan-accent);
+      background: rgba(0, 240, 255, 0.06);
+      border: 1px solid rgba(0, 240, 255, 0.22);
+      padding: 4px 6px;
+    }
+
+    .ratio-card-live {
+      font-size: 11px;
+      color: var(--amber);
+      background: rgba(255, 176, 0, 0.07);
+      border-left: 2px solid var(--amber);
+      padding: 3px 6px;
+    }
+
+    .ratio-card-desc {
+      font-size: 11px;
+      color: #a9e8b8;
+      line-height: 1.4;
+    }
+
+    /* Footer */
+    .sys-footer {
+      border-top: 1px solid var(--border-main);
+      background: rgba(4, 10, 5, 0.95);
+      padding: 10px 18px;
+      font-size: 11px;
+      color: var(--matrix-mid);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    /* Modal & Toast */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 180;
+      background: rgba(0, 0, 0, 0.85);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-box {
+      width: 100%;
+      max-width: 680px;
+      background: var(--bg-terminal);
+      border: 2px solid var(--matrix-bright);
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .modal-box textarea {
+      width: 100%;
+      height: 240px;
+      resize: vertical;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      z-index: 250;
+      background: var(--bg-terminal);
+      border: 1px solid var(--matrix-bright);
+      color: var(--matrix-bright);
+      padding: 9px 14px;
+      font-size: 12px;
+      font-weight: 700;
+      box-shadow: var(--glow-md);
+      opacity: 0;
+      transform: translateY(10px);
+      pointer-events: none;
+      transition: all 0.22s ease;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* ==========================================================================
+       HIGH-CONTRAST PRINT VIEW (@media print)
+       ========================================================================== */
+    @media print {
+      #matrixCanvas, .crt-overlay, #somexSplash, .toolbar, .nav-bar, .preset-bar, .no-print, .filter-bar, .toast {
+        display: none !important;
+      }
+      html, body {
+        background: #ffffff !important;
+        color: #000000 !important;
+        font-size: 11px !important;
+      }
+      .topbar {
+        position: static !important;
+        background: #ffffff !important;
+        border-bottom: 2px solid #000000 !important;
+        box-shadow: none !important;
+      }
+      .brand-title, .brand-sub, .module-title h2, .panel-title, .kpi-value, .ratio-card-name, .ratio-card-val {
+        color: #000000 !important;
+        text-shadow: none !important;
+      }
+      .module-section {
+        display: block !important;
+        page-break-after: always;
+      }
+      .panel, .kpi-box, .edu-panel, .ratio-card, .module-header {
+        background: #ffffff !important;
+        border: 1px solid #333333 !important;
+        box-shadow: none !important;
+        color: #000000 !important;
+      }
+      .edu-block, .formula-box, .live-sub-box, .ratio-card-formula, .ratio-card-live {
+        background: #f5f5f5 !important;
+        color: #000000 !important;
+        border-color: #666666 !important;
+      }
+      .edu-block p, .edu-block ul, .ratio-card-desc, .kpi-note, .main-lbl, .sub-lbl {
+        color: #111111 !important;
+      }
+      input, select {
+        border: none !important;
+        background: transparent !important;
+        color: #000000 !important;
+        font-weight: bold !important;
+      }
+      .data-table th {
+        background: #e6e6e6 !important;
+        color: #000000 !important;
+        border-bottom: 2px solid #000000 !important;
+      }
+      .data-table td {
+        border-bottom: 1px solid #999999 !important;
+        color: #000000 !important;
+      }
+      .sys-footer {
+        background: #ffffff !important;
+        color: #000000 !important;
+        border-top: 1px solid #000000 !important;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Matrix Digital Rain Canvas -->
+  <canvas id="matrixCanvas"></canvas>
+
+  <!-- CRT Scanline Overlay -->
+  <div class="crt-overlay"></div>
+
+  <!-- ========================================================================
+       WELCOME SOMEX BOOT / PREVIEW MODAL
+       ======================================================================== -->
+  <div id="somexSplash">
+    <div class="splash-terminal">
+      <div class="somex-banner-wrap">
+        <div class="somex-title">WELCOME SOMEX</div>
+        <div class="somex-sub">VERTEX CONTROLLING OS v5.0 // INTERAKTÍV VÁLLALATI KONTROLLING &amp; TANULÁSI TERMINÁL</div>
+        <div class="somex-credits">[ KÉSZÍTETTE: VERTEX &amp; CYBER GOJZU ]</div>
+      </div>
+
+      <div class="diag-grid">
+        <div class="diag-item">
+          <strong>&gt; RENDSZERDIAGNOSZTIKA</strong>
+          KERNEL: 100% Önálló Monolitikus HTML5/JS<br/>
+          KÜLSŐ FÜGGŐSÉGEK: 0 (Offline-kész)<br/>
+          ÁLLAPOT: <span style="color:var(--matrix-bright);">[ONLINE // READY]</span>
+        </div>
+        <div class="diag-item">
+          <strong>&gt; AKTÍV KONTROLLING MODULOK</strong>
+          01. Teljesítménytervezés &amp; Kapacitás<br/>
+          02. Gyártási időnorma (3 tizedesjegy)<br/>
+          03. CVP Fedezeti pont &amp; Árszimulátor
+        </div>
+        <div class="diag-item">
+          <strong>&gt; ELEMZŐ ÉS DÖNTÉSI MOTOROK</strong>
+          04. Szűk keresztmetszet optimalizálás<br/>
+          05. Rugalmas budget &amp; Terv-tény eltérés<br/>
+          06. Pénzügyi mutatók I–II–III (19 mutató)
+        </div>
+      </div>
+
+      <p style="font-size:12px; color:#c8f7d4; margin-bottom:14px; text-align:center;">
+        Üdvözöljük a <strong>Vertex Controlling</strong> rendszerben! Minden modul tetején bekapcsolható a <strong>Tanulási Mód</strong>, amely közgazdasági háttérrel, képletekkel és az Ön által beírt számokkal végzett <strong>élő behelyettesítéssel</strong> segíti az elemzést.
+      </p>
+
+      <div class="splash-actions">
+        <button type="button" class="btn-enter" onclick="dismissSplash()">
+          [ RENDSZER INDÍTÁSA ]
+        </button>
+        <button type="button" class="btn-enter cyan" onclick="bootSomexDemo()">
+          [ SOMEX IPARI KFT. TESZTADATOK BETÖLTÉSE ]
+        </button>
+        <button type="button" class="btn-enter amber" onclick="bootLearningMode()">
+          [ TANULÁSI MÓD MEGNYITÁSA ]
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================================
+       MAIN APPLICATION SHELL
+       ======================================================================== -->
+  <div class="app-shell">
+
+    <!-- Top Utility Bar -->
+    <header class="topbar">
+      <div class="topbar-inner">
+        <div class="brand">
+          <div class="brand-title">
+            &gt;_ VERTEX CONTROLLING <span class="brand-badge">VERTEX &amp; CYBER GOJZU</span>
+          </div>
+          <div class="brand-sub" id="printHeaderSubtitle">
+            Vállalati kontrolling kalkulátor és interaktív tanulási rendszer // Készítette: Vertex &amp; Cyber Gojzu
+          </div>
+        </div>
+
+        <div class="toolbar">
+          <!-- Global Learning Mode Toggle -->
+          <button type="button" class="btn btn-primary" id="learningToggleBtn" onclick="toggleLearningMode()" title="Képlet- és módszertani magyarázatok megjelenítése / elrejtése">
+            [TANULÁSI MÓD: BE]
+          </button>
+
+          <!-- SOMEX Preview Re-open Trigger -->
+          <button type="button" class="btn btn-amber" onclick="openSplash()" title="Welcome Somex rendszerindító ablak megnyitása">
+            [SOMEX_PREVIEW]
+          </button>
+
+          <!-- Company Profile Manager (localStorage) -->
+          <div class="tool-box">
+            <label for="companyName">Vállalat:</label>
+            <input type="text" id="companyName" value="SOMEX Ipari Kft." style="width:155px;" oninput="updateHeaderSubtitle()" />
+            <button type="button" class="btn btn-sm btn-primary" onclick="saveProfile()" title="Profil mentése">Mentés</button>
+            <select id="profileSelect" onchange="loadSelectedProfile()" title="Mentett profil betöltése" style="max-width:135px;">
+              <option value="">-- Profilok --</option>
+            </select>
+            <button type="button" class="btn btn-sm" onclick="renameSelectedProfile()" title="Kiválasztott profil átnevezése">Átnevez</button>
+            <button type="button" class="btn btn-sm btn-danger" onclick="deleteSelectedProfile()" title="Kiválasztott profil törlése">✕</button>
+          </div>
+
+          <!-- Currency & Precision -->
+          <div class="tool-box">
+            <label for="currencySelect">Pénznem:</label>
+            <select id="currencySelect" onchange="updateCurrency()">
+              <option value="Ft" selected>Ft</option>
+              <option value="eFt">eFt</option>
+              <option value="MFt">MFt</option>
+              <option value="EUR">EUR</option>
+            </select>
+            <label for="precisionSelect">Tizedes:</label>
+            <select id="precisionSelect" onchange="recalculateAll()">
+              <option value="0">0</option>
+              <option value="2" selected>2</option>
+              <option value="3">3</option>
+            </select>
+          </div>
+
+          <!-- Matrix Visual Toggles -->
+          <button type="button" class="btn btn-sm" id="rainToggleBtn" onclick="toggleRain()" title="Mátrix digitális eső ki/be">[ESŐ: BE]</button>
+          <button type="button" class="btn btn-sm" id="crtToggleBtn" onclick="toggleCRT()" title="CRT scanline szűrő ki/be">[CRT: BE]</button>
+
+          <!-- Export / Print / Standalone Download -->
+          <button type="button" class="btn" onclick="exportActiveModuleCSV()" title="Aktuális modul adatainak exportálása CSV-be">Modul CSV</button>
+          <button type="button" class="btn" onclick="exportAllCSV()" title="Összesített CSV export">Összesített CSV</button>
+          <button type="button" class="btn" onclick="openJsonModal()" title="Teljes munkamenet JSON mentés és visszatöltés">JSON Mentés/Betöltés</button>
+          <button type="button" class="btn" onclick="window.print()" title="Teljes Vezetői Riport / PDF nyomtatás">Vezetői Riport / PDF</button>
+          <button type="button" class="btn btn-primary" onclick="downloadStandaloneHTML()" title="Önálló HTML fájl letöltése">Önálló .HTML letöltése</button>
+        </div>
+      </div>
+    </header>
+
+    <!-- 6-Module Navigation Tabs -->
+    <nav class="nav-bar">
+      <div class="nav-tabs" role="tablist">
+        <button type="button" class="tab-btn active" data-tab="mod1" onclick="switchTab('mod1')">
+          <span>[01] Teljesítménytervezés</span>
+          <span class="tab-code">Vállalkozási teljesítmény &amp; kapacitás</span>
+        </button>
+        <button type="button" class="tab-btn" data-tab="mod2" onclick="switchTab('mod2')">
+          <span>[02] Gyártási idő számítása</span>
+          <span class="tab-code">Műveleti terv &amp; időnorma</span>
+        </button>
+        <button type="button" class="tab-btn" data-tab="mod3" onclick="switchTab('mod3')">
+          <span>[03] Fedezeti pont &amp; kapacitás</span>
+          <span class="tab-code">CVP elemzés &amp; árszimulátor</span>
+        </button>
+        <button type="button" class="tab-btn" data-tab="mod4" onclick="switchTab('mod4')">
+          <span>[04] Fedezeti összeg &amp; optimalizálás</span>
+          <span class="tab-code">Szűk keresztmetszet döntés</span>
+        </button>
+        <button type="button" class="tab-btn" data-tab="mod5" onclick="switchTab('mod5')">
+          <span>[05] Terv-tény eltéréselemzés</span>
+          <span class="tab-code">Rugalmas költségvetés (666)</span>
+        </button>
+        <button type="button" class="tab-btn" data-tab="mod6" onclick="switchTab('mod6')">
+          <span>[06] Pénzügyi mutatók I–II–III</span>
+          <span class="tab-code">19 mutató: vagyoni, likviditási, jöv.</span>
+        </button>
+      </div>
+    </nav>
+
+    <!-- Main Workspace -->
+    <main class="container">
+
+      <!-- ====================================================================
+           MODUL 01: TELJESÍTMÉNYTERVEZÉS
+           ==================================================================== -->
+      <section id="mod1" class="module-section active">
+        <div class="module-header">
+          <div class="module-title">
+            <h2>[01] TELJESÍTMÉNYTERVEZÉS — VÁLLALKOZÁSI TELJESÍTMÉNY MEGHATÁROZÁSA</h2>
+            <p>Képlet: Vállalkozási teljesítmény = (a_munka · b_munka + a_gépi · b_gépi) + (c · (1 + d/100)) + e</p>
+          </div>
+          <div class="preset-bar">
+            <span class="preset-label">PRESETEK:</span>
+            <button type="button" class="btn btn-sm" onclick="loadMod1Preset(1)">1. példa (300 fő)</button>
+            <button type="button" class="btn btn-sm" onclick="loadMod1Preset(2)">2. példa / SOMEX (200 fő)</button>
+          </div>
+        </div>
+
+        <!-- Tanulási panel 01 -->
+        <div class="edu-panel">
+          <div class="edu-header">
+            <span class="edu-title">&gt;_ MÓDSZERTANI ÚTMUTATÓ &amp; KÉPLET MAGYARÁZAT [MODUL 01]</span>
+            <span class="badge badge-opt">TANULÁSI MÓD AKTÍV</span>
+          </div>
+          <div class="edu-grid">
+            <div class="edu-block">
+              <h4>a) Közgazdasági háttér és számítási logika</h4>
+              <p>A teljesítménytervezés a vállalkozás naturális kapacitásából (létszám és rendelkezésre álló időalap) indul ki. A teljes jelenléti óraszámból leválasztjuk az ügyfélnek ténylegesen kiszámlázható (értékesíthető) órákat, majd megbontjuk gépi és kézi munkaórákra.</p>
+              <ul style="margin-top:6px;">
+                <li><strong>Időalap-kalkuláció (11–14. sor):</strong> Teljesíthető órák → Értékesíthető órák (<em>a</em>) → Munkaórák (<em>a_munka</em>) és Gépi órák (<em>a_gépi</em>).</li>
+                <li><strong>Anyagérték-kalkuláció (15–16. sor):</strong> A tervezett forgalom anyaghányadára (<em>c</em>) rávetítjük az anyagpótlékot (<em>d</em>), amely az anyagon elvárt bruttó fedezetet tartalmazza.</li>
+              </ul>
+            </div>
+            <div class="edu-block">
+              <h4>b) Képletek és változók jelmagyarázata</h4>
+              <div class="formula-box">
+                Teljesíthető órák = Létszám × 1 főre jutó jelenléti idő<br/>
+                Értékesíthető órák (a) = Teljesíthető órák × (Értékesíthető hányad % / 100)<br/>
+                Anyagköltség (c) = Tervezett forgalom × (Anyagköltség % / 100)<br/>
+                Vállalkozási teljesítmény = (a_munka·b_munka + a_gépi·b_gépi) + (c·(1 + d/100)) + e
+              </div>
+              <p>
+                <strong>a_munka, a_gépi:</strong> értékesíthető munka- és gépi órák (óra/év) |
+                <strong>b_munka, b_gépi:</strong> óradíjak (Ft/óra) |
+                <strong>c:</strong> anyagköltség értéke |
+                <strong>d:</strong> anyagpótlék (%) |
+                <strong>e:</strong> egyéb kalkulációs elemek.
+              </p>
+            </div>
+          </div>
+          <div class="live-sub-box">
+            <span class="live-sub-label">&gt; VALÓS IDEJŰ ÉLŐ BEHELYETTESÍTÉS (A BEÍRT KONKRÉT SZÁMOKKAL):</span>
+            <div class="live-sub-math" id="m1_liveFormula">—</div>
+          </div>
+        </div>
+
+        <div class="grid-12">
+          <!-- Inputs -->
+          <div class="panel">
+            <div class="panel-header">
+              <span class="panel-title">&gt; Bemeneti paraméterek (1–10. sor)</span>
+            </div>
+
+            <div class="form-row">
+              <div class="form-label">
+                <span class="main-lbl">1. Termelésben foglalkoztatottak száma</span>
+                <span class="sub-lbl">Átlagos állományi létszám</span>
+              </div>
+              <div class="input-unit">
+                <input type="number" id="m1_emp" value="300" step="1" oninput="calcMod1()" />
+                <span class="unit-tag">fő</span>
+              </div>
+            </div>
+
+            <div class="form-row">
+              <div class="form-label">
+                <span class="main-lbl">2. 1 főre jutó jelenléti idő</span>
+                <span class="sub-lbl">Tervezett éves jelenléti idő</span>
+              </div>
+              <div class="input-unit">
+                <input type="number" id="m1_hoursPerEmp" value="1560" step="1" oninput="calcMod1()" />
+                <span class="unit-tag">óra/év</span>
+              </div>
+            </div>
+
+            <div class="form-row">
+              <div class="form-label">
+                <span class="main-lbl">3. Jelenléti idő értékesíthető hányada</span>
+                <span class="sub-lbl">Kiszámlázható órák aránya</span>
+              </div>
+              <div class="input-unit">
+                <input type="number" id="m1_sellableShare" value="95" step="0.1" oninput="calcMod1()" />
+                <span class="unit-tag">%</span>
+              </div>
+            </div>
+
+            <div class="form-row">
+              <div class="form-label">
+                <span class="main-lbl">4. Gépi idő aránya az értékesíthető időn belül</span>
+                <span class="sub-lbl">Maradék hányad = kézi munkaóra</span>
+              </div>
+              <div class="input-unit">
+                <input type="number" id="m1_machineShare" value="72" step="0.1" oninput="calcMod1()" />
+                <span class="unit-tag">%</span>
+              </div>
+            </div>
+
+            <div class="form-row">
+              <div class="form-label">
+                <span class="main-lbl">5. Tervezett forgalom</span>
+                <span class="sub-lbl">Anyaghányad számítási alapja</span>
+              </div>
+              <div class="input-unit">
+                <input type="number" id="m1_plannedRevEft" value="1725000" step="100" oninput="calcMod1()" />
+                <span class="unit-tag">eFt</span>
+              </div>
+            </div>
+
+            <div class="form-row">
+              <div class="form-label">
+                <span class="main-lbl">6. Anyagköltség a forgalom arányában</span>
+                <span class="sub-lbl">Anyaghányad százalékos mértéke</span>
+              </div>
+              <div class="input-unit">
+                <input type="number" id="m1_matRatio" value="56" step="0.1" oninput="calcMod1()" />
+                <span class="unit-tag">%</span>
+              </div>
+            </div>
+
+            <div class="form-row">
+              <div class="form-label">
+                <span class="main-lbl">7. Anyagpótlék aránya (d)</span>
+                <span class="sub-lbl">Anyagon tervezett fedezeti pótlék</span>
+              </div>
+              <div class="input-unit">
+                <input type="number" id="m1_matMarkup" value="36" step="0.1" oninput="calcMod1()" />
+                <span class="unit-tag">%</span>
+              </div>
+            </div>
+
+            <div class="form-row">
+              <div class="form-label">
+                <span class="main-lbl">8. 1 munkaóra értékesítési ára (b_munka)</span>
+                <span class="sub-lbl">Kézi munkaóra díjtétele</span>
+              </div>
+              <div class="input-unit">
+                <input type="number" id="m1_laborPrice" value="5000" step="10" oninput="calcMod1()" />
+                <span class="unit-tag">Ft</span>
+              </div>
+            </div>
+
+            <div class="form-row">
+              <div class="form-label">
+                <span class="main-lbl">9. 1 óra gépi idő értékesítési ára (b_gépi)</span>
+                <span class="sub-lbl">Gépóra díjtétele</span>
+              </div>
+              <div class="input-unit">
+                <input type="number" id="m1_machinePrice" value="8900" step="10" oninput="calcMod1()" />
+                <span class="unit-tag">Ft</span>
+              </div>
+            </div>
+
+            <div class="form-row">
+              <div class="form-label">
+                <span class="main-lbl">10. Egyéb kalkulációs elemek (e)</span>
+                <span class="sub-lbl">Kiegészítő teljesítményelemek</span>
+              </div>
+              <div class="input-unit">
+                <input type="number" id="m1_otherEft" value="48000" step="100" oninput="calcMod1()" />
+                <span class="unit-tag">eFt</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Outputs -->
+          <div>
+            <div class="kpi-grid">
+              <div class="kpi-box highlight">
+                <div class="kpi-title">Vállalkozási teljesítmény</div>
+                <div class="kpi-code">(a·b) + (c·(1 + d/100)) + e</div>
+                <div class="kpi-value" id="m1_resTotal">—</div>
+                <div class="kpi-note" id="m1_resTotalEft">—</div>
+              </div>
+              <div class="kpi-box">
+                <div class="kpi-title">Értékesíthető órák összesen (a)</div>
+                <div class="kpi-code">Teljesíthető órák × %</div>
+                <div class="kpi-value" id="m1_resSellableHours">—</div>
+                <div class="kpi-note" id="m1_resHoursSplit">—</div>
+              </div>
+              <div class="kpi-box">
+                <div class="kpi-title">Anyagérték pótlékkal</div>
+                <div class="kpi-code">c × (1 + d/100)</div>
+                <div class="kpi-value" id="m1_resMatTotal">—</div>
+                <div class="kpi-note" id="m1_resMatNote">—</div>
+              </div>
+            </div>
+
+            <div class="panel">
+              <div class="panel-header">
+                <span class="panel-title">&gt; Lépésről-lépésre levezetés (11–16. sorok és összesítés)</span>
+                <span class="formula-tag">(a·b) + (c·(1 + d/100)) + e</span>
+              </div>
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th style="width:45px;">Sor</th>
+                    <th>Megnevezés</th>
+                    <th>Összefüggés</th>
+                    <th class="num">Eredmény</th>
+                    <th>Egység</th>
+                  </tr>
+                </thead>
+                <tbody id="m1_breakdownBody"></tbody>
+              </table>
+            </div>
+
+            <div class="panel">
+              <div class="panel-header">
+                <span class="panel-title">&gt; Vállalkozási teljesítmény összetétele (SVG halmozott sávdiagram)</span>
+              </div>
+              <div class="chart-wrap" id="m1_chartContainer"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ====================================================================
+           MODUL 02: GYÁRTÁSI IDŐ SZÁMÍTÁSA
+           ==================================================================== -->
+      <section id="mod2" class="module-section">
+        <div class="module-header">
+          <div class="module-title">
+            <h2>[02] GYÁRTÁSI IDŐ SZÁMÍTÁSA — MŰVELETI TERV ÉS IDŐNORMA</h2>
+            <p>Kerekítésmentes számítási szabály (3 tizedesjegy pontossággal) és 8 órás műszakszámítás</p>
+          </div>
+          <div class="preset-bar">
+            <span class="preset-label">PRESETEK:</span>
+            <button type="button" class="btn btn-sm" onclick="loadMod2Preset(1)">Sorozatgyártás (43 db, 14 művelet)</button>
+            <button type="button" class="btn btn-sm" onclick="loadMod2Preset(2)">SOMEX CNC-széria (120 db)</button>
+            <button type="button" class="btn btn-sm btn-primary" onclick="addMod2Row()">+ Művelet hozzáadása</button>
+          </div>
+        </div>
+
+        <!-- Tanulási panel 02 -->
+        <div class="edu-panel">
+          <div class="edu-header">
+            <span class="edu-title">&gt;_ MÓDSZERTANI ÚTMUTATÓ &amp; KÉPLET MAGYARÁZAT [MODUL 02]</span>
+            <span class="badge badge-opt">KEREKÍTÉSMENTES SZÁMÍTÁSI SZABÁLY</span>
+          </div>
+          <div class="edu-grid">
+            <div class="edu-block">
+              <h4>a) Közgazdasági és műszaki háttér</h4>
+              <p>A gyártási megbízás teljes átfutási ideje a darabszámtól független <strong>előkészítési időből</strong> (gépbeállítás, szerszámozás, nullpont-bemérés) és a darabszámmal arányos <strong>gyártási darabidőből</strong> épül fel.</p>
+              <ul style="margin-top:6px;">
+                <li><strong>Kiegészítő idő (%):</strong> szervezési és műszaki veszteségidők fedezete az alapidő százalékában.</li>
+                <li><strong>Pihenőidő (%):</strong> a kezelőszemélyzet regenerálódási ideje az alapidő százalékában.</li>
+                <li><strong>Kerekítésmentes szabály:</strong> A közbenső időértékeket 3 tizedesjegy pontossággal visszük tovább, hogy nagy sorozatoknál ne keletkezzen kumulált kerekítési hiba.</li>
+              </ul>
+            </div>
+            <div class="edu-block">
+              <h4>b) Képletek és jelmagyarázat</h4>
+              <div class="formula-box">
+                Előkészítés tényleges ideje = T_előkészítés_alap × (1 + k_előkészítés/100)<br/>
+                Egy egység gyártási ideje = T_gyártás_alap × (1 + k_gyártás/100 + k_pihenő/100)<br/>
+                Teljes kivitelezési idő = (Egy egység gyártási ideje × Darabszám) + Előkészítés tényleges ideje<br/>
+                Szükséges műszakok száma (8 órás) = Teljes kivitelezési idő (óra) / 8
+              </div>
+              <p>
+                <strong>T_előkészítés_alap:</strong> előkészítő műveletek összege (perc) |
+                <strong>T_gyártás_alap:</strong> gyártás főidő műveleteinek összege (perc/db) |
+                <strong>N:</strong> sorozatnagyság (db).
+              </p>
+            </div>
+          </div>
+          <div class="live-sub-box">
+            <span class="live-sub-label">&gt; VALÓS IDEJŰ ÉLŐ BEHELYETTESÍTÉS (A MŰVELETI TÁBLÁZAT ADATAIVAL):</span>
+            <div class="live-sub-math" id="m2_liveFormula">—</div>
+          </div>
+        </div>
+
+        <div class="grid-12">
+          <div>
+            <div class="panel">
+              <div class="panel-header">
+                <span class="panel-title">&gt; Sorozatnagyság és időpótlékok</span>
+              </div>
+
+              <div class="form-row">
+                <div class="form-label">
+                  <span class="main-lbl">Darabszám (N)</span>
+                  <span class="sub-lbl">Legyártandó megbízás mennyisége</span>
+                </div>
+                <div class="input-unit">
+                  <input type="number" id="m2_qty" value="43" step="1" min="1" oninput="calcMod2()" />
+                  <span class="unit-tag">db</span>
+                </div>
+              </div>
+
+              <div class="form-row">
+                <div class="form-label">
+                  <span class="main-lbl">Előkészítés kiegészítő ideje (%)</span>
+                  <span class="sub-lbl">Előkészítés alapidejére vetített pótlék</span>
+                </div>
+                <div class="input-unit">
+                  <input type="number" id="m2_prepExtraPct" value="12" step="0.1" oninput="calcMod2()" />
+                  <span class="unit-tag">%</span>
+                </div>
+              </div>
+
+              <div class="form-row">
+                <div class="form-label">
+                  <span class="main-lbl">Gyártás kiegészítő ideje (%)</span>
+                  <span class="sub-lbl">Gyártás főidőre vetített műszaki pótlék</span>
+                </div>
+                <div class="input-unit">
+                  <input type="number" id="m2_prodExtraPct" value="12" step="0.1" oninput="calcMod2()" />
+                  <span class="unit-tag">%</span>
+                </div>
+              </div>
+
+              <div class="form-row">
+                <div class="form-label">
+                  <span class="main-lbl">Gyártási pihenőidő (%)</span>
+                  <span class="sub-lbl">Gyártás főidőre vetített pihenőidő</span>
+                </div>
+                <div class="input-unit">
+                  <input type="number" id="m2_prodRestPct" value="6" step="0.1" oninput="calcMod2()" />
+                  <span class="unit-tag">%</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="panel">
+              <div class="panel-header">
+                <span class="panel-title">&gt; Dinamikus műveleti terv táblázat</span>
+                <span class="panel-sub">Kategória: Előkészítés vs. Gyártás főidő</span>
+              </div>
+              <div style="overflow-x:auto;">
+                <table class="data-table">
+                  <thead>
+                    <tr>
+                      <th style="width:40px;">Ssz.</th>
+                      <th>Művelet megnevezése</th>
+                      <th style="width:175px;">Kategória</th>
+                      <th class="num" style="width:95px;">Idő (perc)</th>
+                      <th class="no-print" style="width:36px;"></th>
+                    </tr>
+                  </thead>
+                  <tbody id="m2_opsBody"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+
+          <div>
+            <div class="kpi-grid">
+              <div class="kpi-box highlight">
+                <div class="kpi-title">Teljes kivitelezési idő</div>
+                <div class="kpi-code">(Egy egység ideje × db) + Előkészítés</div>
+                <div class="kpi-value" id="m2_resTotalMin">—</div>
+                <div class="kpi-note" id="m2_resTotalHours">—</div>
+              </div>
+              <div class="kpi-box">
+                <div class="kpi-title">Előkészítés tényleges ideje</div>
+                <div class="kpi-code">Alapidő × (1 + k_előkészítés%)</div>
+                <div class="kpi-value" id="m2_resPrepActual">—</div>
+                <div class="kpi-note" id="m2_resPrepNote">—</div>
+              </div>
+              <div class="kpi-box">
+                <div class="kpi-title">Egy egység gyártási ideje</div>
+                <div class="kpi-code">Alapidő × (1 + k_gyártás% + pihenő%)</div>
+                <div class="kpi-value" id="m2_resUnitTime">—</div>
+                <div class="kpi-note" id="m2_resProdNote">—</div>
+              </div>
+              <div class="kpi-box">
+                <div class="kpi-title">8 órás műszakok száma</div>
+                <div class="kpi-code">Teljes óra / 8 óra</div>
+                <div class="kpi-value" id="m2_resShifts">—</div>
+                <div class="kpi-note">Műszakkapacitás igény</div>
+              </div>
+            </div>
+
+            <div class="panel">
+              <div class="panel-header">
+                <span class="panel-title">&gt; Részletes időnorma levezetés (3 tizedesjegy pontossággal)</span>
+              </div>
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Időelem megnevezése</th>
+                    <th>Képlet</th>
+                    <th class="num">Idő (perc)</th>
+                    <th class="num">Idő (óra)</th>
+                  </tr>
+                </thead>
+                <tbody id="m2_breakdownBody"></tbody>
+              </table>
+            </div>
+
+            <div class="panel">
+              <div class="panel-header">
+                <span class="panel-title">&gt; Gyártási idő megoszlása (SVG időmegoszlás diagram)</span>
+              </div>
+              <div class="chart-wrap" id="m2_chartContainer"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ====================================================================
+           MODUL 03: FEDEZETI PONT ÉS KAPACITÁSKIHASZNÁLÁS (CVP)
+           ==================================================================== -->
+      <section id="mod3" class="module-section">
+        <div class="module-header">
+          <div class="module-title">
+            <h2>[03] FEDEZETI PONT ÉS KAPACITÁSKIHASZNÁLÁS — CVP ELEMZÉS</h2>
+            <p>Fedezeti pont = Fix költségek / (Eladási ár − Proporcionális változó költség)</p>
+          </div>
+          <div class="preset-bar">
+            <span class="preset-label">PRESETEK:</span>
+            <button type="button" class="btn btn-sm" onclick="loadMod3Preset(1)">1. példa (220.500 db)</button>
+            <button type="button" class="btn btn-sm" onclick="loadMod3Preset(2)">2. példa / SOMEX (196.020 db)</button>
+            <button type="button" class="btn btn-sm" onclick="loadMod3Preset(3)">Radírceruza (110 Ft)</button>
+            <button type="button" class="btn btn-sm" onclick="loadMod3Preset(4)">Radír (82 Ft)</button>
+          </div>
+        </div>
+
+        <!-- Tanulási panel 03 -->
+        <div class="edu-panel">
+          <div class="edu-header">
+            <span class="edu-title">&gt;_ MÓDSZERTANI ÚTMUTATÓ &amp; KÉPLET MAGYARÁZAT [MODUL 03]</span>
+            <span class="badge badge-opt">COST-VOLUME-PROFIT (CVP)</span>
+          </div>
+          <div class="edu-grid">
+            <div class="edu-block">
+              <h4>a) Közgazdasági háttér és fedezeti egyenlet</h4>
+              <p>A <strong>fedezeti pont (Break-Even Point)</strong> az a kritikus értékesítési mennyiség, ahol az összes árbevétel megegyezik az összes költséggel (fix + változó), tehát az üzemi eredmény pontosan <strong>0</strong>.</p>
+              <ul style="margin-top:6px;">
+                <li><strong>Fajlagos fedezet (p − v):</strong> egy termék eladásából származó hozzájárulás a fix költségek fedezéséhez és a nyereség képzéséhez.</li>
+                <li><strong>Túl-/alulfedezettség:</strong> a tényleges mennyiség és a fedezeti pont különbsége (biztonsági sáv).</li>
+                <li><strong>Árcsökkentési hatásvizsgálat:</strong> alacsonyabb eladási ár mellett csökken az egységnyi fedezet, így nagyobb volumen szükséges a nullszaldóhoz. Ha ez meghaladja a kapacitást, a terv nem kivitelezhető!</li>
+              </ul>
+            </div>
+            <div class="edu-block">
+              <h4>b) Képletek és jelmagyarázat</h4>
+              <div class="formula-box">
+                Fedezeti pont (db) = Fix költségek / (Eladási ár − Proporcionális változó költség)<br/>
+                Fedezeti árbevétel = Fedezeti pont (db) × Eladási ár<br/>
+                Kapacitáskihasználtság (%) = (Termelt mennyiség / Maximális kapacitás) × 100<br/>
+                Túl-/alulfedezettség (db) = Termelt mennyiség − Fedezeti pont (db)
+              </div>
+              <p>
+                <strong>FC:</strong> fix költségek |
+                <strong>p:</strong> fajlagos nettó eladási ár |
+                <strong>v:</strong> fajlagos változó költség |
+                <strong>p_új:</strong> tervezett új eladási ár.
+              </p>
+            </div>
+          </div>
+          <div class="live-sub-box">
+            <span class="live-sub-label">&gt; VALÓS IDEJŰ ÉLŐ BEHELYETTESÍTÉS (A JELENLEGI CVP ADATOKKAL):</span>
+            <div class="live-sub-math" id="m3_liveFormula">—</div>
+          </div>
+        </div>
+
+        <div class="grid-12">
+          <div class="panel">
+            <div class="panel-header">
+              <span class="panel-title">&gt; CVP bemeneti adatok</span>
+              <div class="segmented">
+                <button type="button" id="m3_modeTotalBtn" class="active" onclick="setMod3Mode('total')">Összesített adatokból</button>
+                <button type="button" id="m3_modeUnitBtn" onclick="setMod3Mode('unit')">Közvetlen egységárból</button>
+              </div>
+            </div>
+
+            <!-- Total Mode -->
+            <div id="m3_totalInputs">
+              <div class="form-row">
+                <div class="form-label">
+                  <span class="main-lbl">Összes árbevétel</span>
+                  <span class="sub-lbl">Időszaki nettó árbevétel</span>
+                </div>
+                <div class="input-unit">
+                  <input type="number" id="m3_totalRev" value="925000000" step="1000" oninput="calcMod3()" />
+                  <span class="unit-tag cur-label">Ft</span>
+                </div>
+              </div>
+              <div class="form-row">
+                <div class="form-label">
+                  <span class="main-lbl">Összes proporcionális változó költség</span>
+                  <span class="sub-lbl">Volumenarányos változó költség</span>
+                </div>
+                <div class="input-unit">
+                  <input type="number" id="m3_totalVc" value="595000000" step="1000" oninput="calcMod3()" />
+                  <span class="unit-tag cur-label">Ft</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Unit Mode -->
+            <div id="m3_unitInputs" style="display:none;">
+              <div class="form-row">
+                <div class="form-label">
+                  <span class="main-lbl">Eladási ár (p)</span>
+                  <span class="sub-lbl">Nettó egységár (Ft/db)</span>
+                </div>
+                <div class="input-unit">
+                  <input type="number" id="m3_priceUnit" value="110" step="1" oninput="calcMod3()" />
+                  <span class="unit-tag cur-label">Ft</span>
+                </div>
+              </div>
+              <div class="form-row">
+                <div class="form-label">
+                  <span class="main-lbl">Fajlagos változó költség (v)</span>
+                  <span class="sub-lbl">Egy egységre jutó változó költség</span>
+                </div>
+                <div class="input-unit">
+                  <input type="number" id="m3_vcUnit" value="80" step="1" oninput="calcMod3()" />
+                  <span class="unit-tag cur-label">Ft</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="form-row">
+              <div class="form-label">
+                <span class="main-lbl">Fix költségek (FC)</span>
+                <span class="sub-lbl">Állandó költségek összege</span>
+              </div>
+              <div class="input-unit">
+                <input type="number" id="m3_fc" value="305000000" step="1000" oninput="calcMod3()" />
+                <span class="unit-tag cur-label">Ft</span>
+              </div>
+            </div>
+
+            <div class="form-row">
+              <div class="form-label">
+                <span class="main-lbl">Termelt és értékesített mennyiség</span>
+                <span class="sub-lbl">Vizsgált volumen (db)</span>
+              </div>
+              <div class="input-unit">
+                <input type="number" id="m3_qty" value="220500" step="1" oninput="calcMod3()" />
+                <span class="unit-tag">db</span>
+              </div>
+            </div>
+
+            <div class="form-row">
+              <div class="form-label">
+                <span class="main-lbl">Maximális termelési kapacitás</span>
+                <span class="sub-lbl">Elérhető kapacitáskorlát (db)</span>
+              </div>
+              <div class="input-unit">
+                <input type="number" id="m3_capacity" value="320000" step="1" oninput="calcMod3()" />
+                <span class="unit-tag">db</span>
+              </div>
+            </div>
+
+            <div class="form-row" style="background: rgba(255, 176, 0, 0.06); padding: 8px; margin-top: 8px; border: 1px dashed var(--amber);">
+              <div class="form-label">
+                <span class="main-lbl" style="color:var(--amber);">Tervezett új eladási ár (Árszimulátor)</span>
+                <span class="sub-lbl">Új ár szerinti fedezeti pont és kapacitáspróba</span>
+              </div>
+              <div class="input-unit">
+                <input type="number" id="m3_newPrice" value="3800" step="1" oninput="calcMod3()" />
+                <span class="unit-tag cur-label">Ft</span>
+              </div>
+            </div>
+          </div>
+
+          <div>
+            <div class="kpi-grid">
+              <div class="kpi-box highlight">
+                <div class="kpi-title">Fedezeti pont (db)</div>
+                <div class="kpi-code">Fix ktg / Egységnyi fedezet</div>
+                <div class="kpi-value" id="m3_resBepUnits">—</div>
+                <div class="kpi-note" id="m3_resBepVal">—</div>
+              </div>
+              <div class="kpi-box">
+                <div class="kpi-title">Kapacitáskihasználtság</div>
+                <div class="kpi-code">(Mennyiség / Kapacitás) × 100</div>
+                <div class="kpi-value" id="m3_resCapUtil">—</div>
+                <div class="kpi-note" id="m3_resUnitSummary">—</div>
+              </div>
+              <div class="kpi-box">
+                <div class="kpi-title">Túl- / Alulfedezettség</div>
+                <div class="kpi-code">Mennyiség − Fedezeti pont</div>
+                <div class="kpi-value" id="m3_resCoverage">—</div>
+                <div class="kpi-note" id="m3_resCoverageVal">—</div>
+              </div>
+              <div class="kpi-box">
+                <div class="kpi-title">Új fedezeti pont új ár mellett</div>
+                <div class="kpi-code">Tervezett új ár hatása</div>
+                <div class="kpi-value" id="m3_resNewBep">—</div>
+                <div class="kpi-note" id="m3_resNewBepVal">—</div>
+              </div>
+            </div>
+
+            <div class="panel">
+              <div class="panel-header">
+                <span class="panel-title">&gt; Interaktív SVG CVP (Fedezeti pont) grafikon</span>
+                <span class="panel-sub">Árbevétel, Összköltség, Fix költség, Kapacitáskorlát és Új ár BEP</span>
+              </div>
+              <div class="chart-wrap" id="m3_chartContainer"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ====================================================================
+           MODUL 04: FEDEZETI ÖSSZEG ÉS SZŰK KERESZTMETSZET OPTIMALIZÁLÁS
+           ==================================================================== -->
+      <section id="mod4" class="module-section">
+        <div class="module-header">
+          <div class="module-title">
+            <h2>[04] FEDEZETI ÖSSZEG ÉS SZŰK KERESZTMETSZET OPTIMALIZÁLÁS</h2>
+            <p>Rangsorolás óránkénti fedezeti összeg (Ft/óra) alapján és kapacitás átcsoportosítása</p>
+          </div>
+          <div class="preset-bar">
+            <span class="preset-label">PRESETEK:</span>
+            <button type="button" class="btn btn-sm" onclick="loadMod4Preset(1)">1. példa (K, L, M termékek)</button>
+            <button type="button" class="btn btn-sm" onclick="loadMod4Preset(2)">2. példa / SOMEX (A, B, C termékek)</button>
+            <button type="button" class="btn btn-sm btn-primary" onclick="addMod4Product()">+ Termék hozzáadása</button>
+          </div>
+        </div>
+
+        <!-- Tanulási panel 04 -->
+        <div class="edu-panel">
+          <div class="edu-header">
+            <span class="edu-title">&gt;_ MÓDSZERTANI ÚTMUTATÓ &amp; KÉPLET MAGYARÁZAT [MODUL 04]</span>
+            <span class="badge badge-opt">SZŰK KERESZTMETSZET DÖNTÉSI MOTOR</span>
+          </div>
+          <div class="edu-grid">
+            <div class="edu-block">
+              <h4>a) Közgazdasági döntési szabály szűk keresztmetszet esetén</h4>
+              <p>Amikor a rendelkezésre álló gépkapacitás teljesen leterhelt (<strong>szűk keresztmetszet</strong>), a szűkös erőforrás az 1 gépóra. Ilyenkor nem az 1 darabra jutó fedezet, hanem az <strong>1 gépórára jutó fedezeti összeg (Ft/óra)</strong> határozza meg a termékek gazdaságossági sorrendjét.</p>
+              <ul style="margin-top:6px;">
+                <li>A leggyengébb (1. helyen leállítandó) termék az, amelyik a <strong>legkisebb óránkénti fedezetet</strong> termeli.</li>
+                <li>A felszabaduló gépórákat a <strong>legmagasabb óránkénti fedezetű</strong> termék gyártására csoportosítjuk át.</li>
+                <li>Mivel az összes gépóra változatlan, a fix költségek összege nem változik, így a fedezetnövekmény teljes egészében javítja az üzemi eredményt.</li>
+              </ul>
+            </div>
+            <div class="edu-block">
+              <h4>b) Képletek és jelmagyarázat</h4>
+              <div class="formula-box">
+                Fajlagos fedezet (Ft/db) = Nettó eladási ár − Közvetlen költség<br/>
+                Óránkénti fedezeti összeg (Ft/óra) = Fajlagos fedezet (Ft/db) × Óránkénti termelés (db/óra)<br/>
+                Időszaki fedezet = Óránkénti fedezeti összeg × Gépóra igény<br/>
+                Üzemi eredmény = ∑ Időszaki fedezet − (Összes gépóra × Gép fix költsége)
+              </div>
+              <p>
+                <strong>Gép fix költsége:</strong> 1 üzemórára vetített állandó költség (Ft/óra).
+              </p>
+            </div>
+          </div>
+          <div class="live-sub-box">
+            <span class="live-sub-label">&gt; VALÓS IDEJŰ ÉLŐ BEHELYETTESÍTÉS (RANGSOROLÁS ÉS EREDMÉNYJAVULÁS):</span>
+            <div class="live-sub-math" id="m4_liveFormula">—</div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-header">
+            <span class="panel-title">&gt; Dinamikus terméktáblázat és rangsorolás</span>
+            <div class="input-unit" style="width:295px;">
+              <label for="m4_hourlyFc" style="font-size:11px; font-weight:700; white-space:nowrap;">Gép fix költsége:</label>
+              <input type="number" id="m4_hourlyFc" value="84000" step="100" oninput="calcMod4()" />
+              <span class="unit-tag">Ft/óra</span>
+            </div>
+          </div>
+
+          <div style="overflow-x:auto;">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th style="width:65px;">Rangsor</th>
+                  <th>Termék neve</th>
+                  <th class="num">Gépóra igény</th>
+                  <th class="num">Termelés (db/óra)</th>
+                  <th class="num">Nettó ár (Ft/db)</th>
+                  <th class="num">Közvetlen ktg (Ft/db)</th>
+                  <th class="num">Fedezet (Ft/db)</th>
+                  <th class="num">Fedezet (Ft/óra)</th>
+                  <th class="num">Időszaki fedezet</th>
+                  <th class="no-print" style="width:36px;"></th>
+                </tr>
+              </thead>
+              <tbody id="m4_prodBody"></tbody>
+              <tfoot id="m4_prodFoot"></tfoot>
+            </table>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div>
+            <div class="kpi-grid" style="grid-template-columns: 1fr 1fr; margin-bottom:14px;">
+              <div class="kpi-box">
+                <div class="kpi-title">Összes fedezeti összeg</div>
+                <div class="kpi-code">∑ Időszaki fedezet</div>
+                <div class="kpi-value" id="m4_resTotalMargin">—</div>
+                <div class="kpi-note" id="m4_resTotalHours">—</div>
+              </div>
+              <div class="kpi-box">
+                <div class="kpi-title">Összes fix költség</div>
+                <div class="kpi-code">Összes óra × Gép fix ktg</div>
+                <div class="kpi-value" id="m4_resTotalFc">—</div>
+                <div class="kpi-note" id="m4_resFcNote">—</div>
+              </div>
+              <div class="kpi-box highlight">
+                <div class="kpi-title">Előtte: Üzemi eredmény</div>
+                <div class="kpi-code">Kiinduló termékösszetétel</div>
+                <div class="kpi-value" id="m4_resCurrentProfit">—</div>
+                <div class="kpi-note">Optimalizálás előtt</div>
+              </div>
+              <div class="kpi-box" style="border-color: var(--cyan-accent); background: var(--cyan-bg);">
+                <div class="kpi-title" style="color:var(--cyan-accent);">Utána: Optimalizált eredmény</div>
+                <div class="kpi-code">Kapacitás-átcsoportosítás után</div>
+                <div class="kpi-value" style="color:var(--cyan-accent);" id="m4_resNewProfit">—</div>
+                <div class="kpi-note" id="m4_resProfitGain">—</div>
+              </div>
+            </div>
+
+            <div class="panel" style="margin-bottom:0;">
+              <div class="panel-header">
+                <span class="panel-title">&gt; Szűk keresztmetszet döntési levezetés</span>
+                <span class="badge badge-opt">AUTOMATIKUS RANGSOR</span>
+              </div>
+              <div id="m4_optSummary" style="font-size:12px; line-height:1.6;"></div>
+            </div>
+          </div>
+
+          <div class="panel" style="margin-bottom:0;">
+            <div class="panel-header">
+              <span class="panel-title">&gt; Előtte / Utána fedezeti és eredmény összehasonlítás (SVG oszlopdiagram)</span>
+            </div>
+            <div class="chart-wrap" id="m4_chartContainer"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ====================================================================
+           MODUL 05: TERV-TÉNY ELTÉRÉSELEMZÉS (RUGALMAS KÖLTSÉGVETÉS)
+           ==================================================================== -->
+      <section id="mod5" class="module-section">
+        <div class="module-header">
+          <div class="module-title">
+            <h2>[05] TERV-TÉNY ELTÉRÉSELEMZÉS — RUGALMAS KÖLTSÉGVETÉS (KÖLTSÉGHELY 666)</h2>
+            <p>Leterheltség %, Előirányzott költségek, Felhasználáskülönbözet, Leterheltségi eltérés és Teljes eltérés</p>
+          </div>
+          <div class="preset-bar">
+            <span class="preset-label">PRESETEK:</span>
+            <button type="button" class="btn btn-sm" onclick="loadMod5Preset('cc666_jun')">Költséghely 666 — Június (2.900 / 2.755 óra)</button>
+            <button type="button" class="btn btn-sm" onclick="loadMod5Preset('cc666_may')">Költséghely 666 — Május / SOMEX (3.780 / 3.402 óra)</button>
+            <button type="button" class="btn btn-sm" onclick="loadMod5Preset('aug')">Augusztusi összesített budget (1.840 / 1.280 óra)</button>
+            <button type="button" class="btn btn-sm" onclick="loadMod5Preset('mar')">Márciusi összesített budget (1.440 / 936 óra)</button>
+          </div>
+        </div>
+
+        <!-- Tanulási panel 05 -->
+        <div class="edu-panel">
+          <div class="edu-header">
+            <span class="edu-title">&gt;_ MÓDSZERTANI ÚTMUTATÓ &amp; KÉPLET MAGYARÁZAT [MODUL 05]</span>
+            <span class="badge badge-opt">RUGALMAS KÖLTSÉGVETÉS &amp; ELŐJEL-ÉRTELMEZÉS</span>
+          </div>
+          <div class="edu-grid">
+            <div class="edu-block">
+              <h4>a) Rugalmas költségvetés és a kétféle előjel-értelmezés</h4>
+              <p>Ha a tényleges gépóra eltér a tervezettől, a költséghely vezetőjét csak a tényleges teljesítményre átszámított <strong>előirányzott költségek</strong> alapján lehet számonkérni:</p>
+              <ul style="margin-top:6px;">
+                <li><strong>Kontrolling előjel (Előirányzott − Tényleges):</strong> a <strong>pozitív (+)</strong> érték kedvező (költségmegtakarítás), a <strong>negatív (−)</strong> érték kedvezőtlen (költségtúllépés).</li>
+                <li><strong>Számviteli / könyvelési előjel (Tényleges − Előirányzott):</strong> fordított előjellel mutatja ugyanazt: a <strong>negatív (−)</strong> érték a megtakarítás, a <strong>pozitív (+)</strong> a túllépés. Mindkettőt kiszámítjuk!</li>
+              </ul>
+            </div>
+            <div class="edu-block">
+              <h4>b) Képletek és jelmagyarázat</h4>
+              <div class="formula-box">
+                Leterheltség (%) = (Tényleges gépóra / Tervezett gépóra) × 100<br/>
+                Előirányzott költségek = (Tervezett változó ktg × Leterheltség%) + Tervezett fix ktg<br/>
+                Felhasználáskülönbözet = Előirányzott költségek − Tényleges költségek<br/>
+                Leterheltségi eltérés = Tervezett fix ktg − (Tervezett fix ktg × Leterheltség%)<br/>
+                Teljes eltérés = Korrigált tervezett ktg − Tényleges ktg = Felhasználáskülönbözet − Leterheltségi eltérés
+              </div>
+              <p>
+                <strong>Leterheltségi eltérés:</strong> a kihasználatlan kapacitás miatt fedezetlenül maradt fix költség.
+              </p>
+            </div>
+          </div>
+          <div class="live-sub-box">
+            <span class="live-sub-label">&gt; VALÓS IDEJŰ ÉLŐ BEHELYETTESÍTÉS (KÖLTSÉGHELYI ELTÉRÉSEK):</span>
+            <div class="live-sub-math" id="m5_liveFormula">—</div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-header">
+            <span class="panel-title">&gt; Költséghelyi paraméterek és dinamikus költségnem táblázat</span>
+            <button type="button" class="btn btn-sm btn-primary" onclick="addMod5CostItem()">+ Költségnem hozzáadása</button>
+          </div>
+
+          <div class="grid-2" style="margin-bottom:12px;">
+            <div>
+              <div class="form-row">
+                <div class="form-label">
+                  <span class="main-lbl">Költséghely azonosító / név</span>
+                  <span class="sub-lbl">Vizsgált felelősségi egység</span>
+                </div>
+                <div>
+                  <input type="text" id="m5_ccName" value="Költséghely 666" style="width:100%;" oninput="calcMod5()" />
+                </div>
+              </div>
+              <div class="form-row">
+                <div class="form-label">
+                  <span class="main-lbl">Időszak megnevezése</span>
+                  <span class="sub-lbl">Beszámolási periódus</span>
+                </div>
+                <div>
+                  <input type="text" id="m5_period" value="Június hó" style="width:100%;" oninput="calcMod5()" />
+                </div>
+              </div>
+            </div>
+
+            <div>
+              <div class="form-row">
+                <div class="form-label">
+                  <span class="main-lbl">Tervezett gépóra</span>
+                  <span class="sub-lbl">Tervezett leterheltség (óra)</span>
+                </div>
+                <div class="input-unit">
+                  <input type="number" id="m5_planHours" value="2900" step="1" oninput="calcMod5()" />
+                  <span class="unit-tag">gépóra</span>
+                </div>
+              </div>
+              <div class="form-row">
+                <div class="form-label">
+                  <span class="main-lbl">Tényleges gépóra</span>
+                  <span class="sub-lbl">Tényleges leterheltség (óra)</span>
+                </div>
+                <div class="input-unit">
+                  <input type="number" id="m5_actualHours" value="2755" step="1" oninput="calcMod5()" />
+                  <span class="unit-tag">gépóra</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div style="overflow-x:auto;">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Költségnem megnevezése</th>
+                  <th class="num">Tervezett változó</th>
+                  <th class="num">Tervezett fix</th>
+                  <th class="num">Tervezett összes</th>
+                  <th class="num">Előirányzott ktg</th>
+                  <th class="num">Tényleges ktg</th>
+                  <th class="num">Felhasználáskül. (Előir.−Tény)</th>
+                  <th class="no-print" style="width:36px;"></th>
+                </tr>
+              </thead>
+              <tbody id="m5_ccBody"></tbody>
+              <tfoot id="m5_ccFoot"></tfoot>
+            </table>
+          </div>
+        </div>
+
+        <div class="kpi-grid">
+          <div class="kpi-box">
+            <div class="kpi-title">Leterheltség (%)</div>
+            <div class="kpi-code">(Tényleges / Tervezett) × 100</div>
+            <div class="kpi-value" id="m5_resUtilPct">—</div>
+            <div class="kpi-note" id="m5_resHoursNote">—</div>
+          </div>
+          <div class="kpi-box">
+            <div class="kpi-title">Előirányzott költségek</div>
+            <div class="kpi-code">(Terv. változó × Leterheltség%) + Fix</div>
+            <div class="kpi-value" id="m5_resAllowedCost">—</div>
+            <div class="kpi-note" id="m5_resAdjPlanNote">—</div>
+          </div>
+          <div class="kpi-box highlight">
+            <div class="kpi-title">Felhasználáskülönbözet</div>
+            <div class="kpi-code">Előirányzott − Tényleges</div>
+            <div class="kpi-value" id="m5_resUsageVar">—</div>
+            <div class="kpi-note" id="m5_resUsageBadge">—</div>
+          </div>
+          <div class="kpi-box">
+            <div class="kpi-title">Leterheltségi eltérés</div>
+            <div class="kpi-code">Fix ktg − (Fix ktg × Leterheltség%)</div>
+            <div class="kpi-value" id="m5_resVolumeVar">—</div>
+            <div class="kpi-note" id="m5_resVolumeNote">—</div>
+          </div>
+          <div class="kpi-box">
+            <div class="kpi-title">Teljes eltérés</div>
+            <div class="kpi-code">Korrigált tervezett − Tényleges</div>
+            <div class="kpi-value" id="m5_resTotalVar">—</div>
+            <div class="kpi-note" id="m5_resTotalNote">—</div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-header">
+            <span class="panel-title">&gt; Költségnemek összehasonlító SVG eltérés-diagramja</span>
+          </div>
+          <div class="chart-wrap" id="m5_chartContainer"></div>
+        </div>
+      </section>
+
+      <!-- ====================================================================
+           MODUL 06: PÉNZÜGYI MUTATÓK RENDSZERE I–II–III (MIND A 19 MUTATÓ)
+           ==================================================================== -->
+      <section id="mod6" class="module-section">
+        <div class="module-header">
+          <div class="module-title">
+            <h2>[06] PÉNZÜGYI MUTATÓK RENDSZERE I–II–III — VAGYONI, LIKVIDITÁSI ÉS JÖVEDELMEZŐSÉGI ELEMZÉS</h2>
+            <p>Egységes Mérleg és Eredménykimutatás alapú 19 pénzügyi mutató szűrhető elemző kártyákkal</p>
+          </div>
+          <div class="preset-bar">
+            <span class="preset-label">PRESETEK:</span>
+            <button type="button" class="btn btn-sm" onclick="loadMod6Preset('somex')">SOMEX Ipari Kft. (800M Ft mérleg)</button>
+            <button type="button" class="btn btn-sm" onclick="loadMod6Preset('balanced')">Kiegyensúlyozott termelő vállalat</button>
+            <button type="button" class="btn btn-sm" onclick="loadMod6Preset('growth')">Növekedési fázisban lévő KKV</button>
+            <button type="button" class="btn btn-sm btn-danger" onclick="clearMod6()">Mezők nullázása</button>
+          </div>
+        </div>
+
+        <!-- Tanulási panel 06 -->
+        <div class="edu-panel">
+          <div class="edu-header">
+            <span class="edu-title">&gt;_ MÓDSZERTANI ÚTMUTATÓ: A PÉNZÜGYI MUTATÓK HÁROM ALAPPILLÉRE [MODUL 06]</span>
+            <span class="badge badge-opt">MIND A 19 MUTATÓ + ÉLŐ BEHELYETTESÍTÉS</span>
+          </div>
+          <div class="edu-grid" style="grid-template-columns: repeat(3, 1fr);">
+            <div class="edu-block">
+              <h4>I. Vagyoni helyzet (9 mutató)</h4>
+              <p>A mérleg eszköz- és forrásszerkezetét, a tőkeerősséget és a finanszírozási aranyszabályt vizsgálja (a befektetett eszközöket tartós forrásoknak, azaz saját tőkének és hosszú lejáratú kötelezettségeknek kell fedezniük).</p>
+            </div>
+            <div class="edu-block">
+              <h4>II. Likviditási helyzet (4 mutató)</h4>
+              <p>A rövid távú fizetőképességet és az adósságszolgálati fedezetet méri. A likviditási ráta (≥ 1,5) és a készletektől megtisztított gyors ráta (≥ 1,0) jelzi a fizetőképességi tartalékot.</p>
+            </div>
+            <div class="edu-block">
+              <h4>III. Jövedelmezőség (6 mutató)</h4>
+              <p>Az eredménykategóriákat (üzemi, szokásos, adózás előtti, adózott eredmény) viszonyítja az árbevételhez (ROS), a saját tőkéhez (ROE) és az összes eszközhöz (ROA, ROI).</p>
+            </div>
+          </div>
+          <div class="live-sub-box" id="m6_balanceCheckBox">
+            <span class="live-sub-label">&gt; VALÓS IDEJŰ MÉRLEGEGYEZŐSÉG-ELLENŐRZÉS (ESZKÖZÖK ÖSSZESEN VS. FORRÁSOK ÖSSZESEN):</span>
+            <div class="live-sub-math" id="m6_balanceCheckText">—</div>
+          </div>
+        </div>
+
+        <div class="grid-3">
+          <!-- Mérleg Eszközök -->
+          <div class="panel">
+            <div class="panel-header">
+              <span class="panel-title">&gt; 1. Mérleg — Eszközök (Aktívák)</span>
+            </div>
+            <div class="form-row">
+              <div class="form-label">
+                <span class="main-lbl">Befektetett eszközök</span>
+                <span class="sub-lbl">Immateriális, tárgyi, bef. pénzügyi</span>
+              </div>
+              <div class="input-unit">
+                <input type="number" id="m6_fixedAssets" value="450000" step="100" oninput="calcMod6()" />
+                <span class="unit-tag cur-label">Ft</span>
+              </div>
+            </div>
+            <div class="form-row">
+              <div class="form-label">
+                <span class="main-lbl">Forgóeszközök</span>
+                <span class="sub-lbl">Készletek + Követelések + Pénzeszközök</span>
+              </div>
+              <div class="input-unit">
+                <input type="number" id="m6_currentAssets" value="350000" step="100" oninput="calcMod6()" />
+                <span class="unit-tag cur-label">Ft</span>
+              </div>
+            </div>
+            <div class="form-row">
+              <div class="form-label">
+                <span class="main-lbl">ebből: Készletek</span>
+                <span class="sub-lbl">Anyagok, befejezetlen, késztermék</span>
+              </div>
+              <div class="input-unit">
+                <input type="number" id="m6_inventories" value="120000" step="100" oninput="calcMod6()" />
+                <span class="unit-tag cur-label">Ft</span>
+              </div>
+            </div>
+            <div class="form-row">
+              <div class="form-label">
+                <span class="main-lbl">ebből: Követelések (vevő)</span>
+                <span class="sub-lbl">Vevőkövetelések állománya</span>
+              </div>
+              <div class="input-unit">
+                <input type="number" id="m6_receivables" value="180000" step="100" oninput="calcMod6()" />
+                <span class="unit-tag cur-label">Ft</span>
+              </div>
+            </div>
+            <div class="form-row">
+              <div class="form-label">
+                <span class="main-lbl">ebből: Pénzeszközök és értékpapírok</span>
+                <span class="sub-lbl">Likvid pénzeszköz állomány</span>
+              </div>
+              <div class="input-unit">
+                <input type="number" id="m6_cash" value="50000" step="100" oninput="calcMod6()" />
+                <span class="unit-tag cur-label">Ft</span>
+              </div>
+            </div>
+            <div class="form-row">
+              <div class="form-label">
+                <span class="main-lbl">Forgótőke (Nettó forgótőke)</span>
+                <span class="sub-lbl">Forgóeszközök − Rövid lej. köt.</span>
+              </div>
+              <div class="input-unit">
+                <input type="number" id="m6_workingCapital" value="170000" step="100" oninput="calcMod6()" />
+                <span class="unit-tag cur-label">Ft</span>
+              </div>
+            </div>
+            <div class="form-row" style="background:rgba(0,255,65,0.06); padding:6px;">
+              <div class="form-label">
+                <span class="main-lbl">Eszközök összesen / Összes forrás</span>
+                <span class="sub-lbl">Mérlegfőösszeg</span>
+              </div>
+              <div class="input-unit">
+                <input type="number" id="m6_totalAssets" value="800000" step="100" oninput="calcMod6()" />
+                <span class="unit-tag cur-label">Ft</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Mérleg Források -->
+          <div class="panel">
+            <div class="panel-header">
+              <span class="panel-title">&gt; 2. Mérleg — Források (Passzívák)</span>
+            </div>
+            <div class="form-row">
+              <div class="form-label">
+                <span class="main-lbl">Saját tőke</span>
+                <span class="sub-lbl">Jegyzett + tartalékok + MSZE</span>
+              </div>
+              <div class="input-unit">
+                <input type="number" id="m6_equity" value="480000" step="100" oninput="calcMod6()" />
+                <span class="unit-tag cur-label">Ft</span>
+              </div>
+            </div>
+            <div class="form-row">
+              <div class="form-label">
+                <span class="main-lbl">Jegyzett tőke</span>
+                <span class="sub-lbl">Cégbíróságon bejegyzett tőke</span>
+              </div>
+              <div class="input-unit">
+                <input type="number" id="m6_shareCapital" value="200000" step="100" oninput="calcMod6()" />
+                <span class="unit-tag cur-label">Ft</span>
+              </div>
+            </div>
+            <div class="form-row">
+              <div class="form-label">
+                <span class="main-lbl">Céltartalék várható veszteségre</span>
+                <span class="sub-lbl">Várható kötelezettségekre képzett</span>
+              </div>
+              <div class="input-unit">
+                <input type="number" id="m6_provisions" value="18000" step="100" oninput="calcMod6()" />
+                <span class="unit-tag cur-label">Ft</span>
+              </div>
+            </div>
+            <div class="form-row">
+              <div class="form-label">
+                <span class="main-lbl">Hosszú lejáratú kötelezettségek</span>
+                <span class="sub-lbl">1 éven túli hitelek, kölcsönök</span>
+              </div>
+              <div class="input-unit">
+                <input type="number" id="m6_longTermLiab" value="122000" step="100" oninput="calcMod6()" />
+                <span class="unit-tag cur-label">Ft</span>
+              </div>
+            </div>
+            <div class="form-row">
+              <div class="form-label">
+                <span class="main-lbl">Rövid lejáratú kötelezettségek</span>
+                <span class="sub-lbl">1 éven belüli szállítók, hitelek</span>
+              </div>
+              <div class="input-unit">
+                <input type="number" id="m6_shortTermLiab" value="180000" step="100" oninput="calcMod6()" />
+                <span class="unit-tag cur-label">Ft</span>
+              </div>
+            </div>
+            <div class="form-row">
+              <div class="form-label">
+                <span class="main-lbl">Adósságállomány</span>
+                <span class="sub-lbl">Kamatfizetéssel járó adósság</span>
+              </div>
+              <div class="input-unit">
+                <input type="number" id="m6_debtStock" value="160000" step="100" oninput="calcMod6()" />
+                <span class="unit-tag cur-label">Ft</span>
+              </div>
+            </div>
+            <div class="form-row">
+              <div class="form-label">
+                <span class="main-lbl">Hosszú lej. köt. esedékes törlesztőrészlete</span>
+                <span class="sub-lbl">Tárgyévi tőketörlesztési kötelezettség</span>
+              </div>
+              <div class="input-unit">
+                <input type="number" id="m6_debtServiceDue" value="60000" step="100" oninput="calcMod6()" />
+                <span class="unit-tag cur-label">Ft</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Eredménykimutatás -->
+          <div class="panel">
+            <div class="panel-header">
+              <span class="panel-title">&gt; 3. Eredménykimutatás adatai</span>
+            </div>
+            <div class="form-row">
+              <div class="form-label">
+                <span class="main-lbl">Értékesítés nettó árbevétele</span>
+                <span class="sub-lbl">Főtevékenység nettó árbevétele</span>
+              </div>
+              <div class="input-unit">
+                <input type="number" id="m6_netSales" value="1200000" step="100" oninput="calcMod6()" />
+                <span class="unit-tag cur-label">Ft</span>
+              </div>
+            </div>
+            <div class="form-row">
+              <div class="form-label">
+                <span class="main-lbl">Egyéb bevételek</span>
+                <span class="sub-lbl">Üzemi egyéb bevételek</span>
+              </div>
+              <div class="input-unit">
+                <input type="number" id="m6_otherIncome" value="30000" step="100" oninput="calcMod6()" />
+                <span class="unit-tag cur-label">Ft</span>
+              </div>
+            </div>
+            <div class="form-row">
+              <div class="form-label">
+                <span class="main-lbl">Pénzügyi műveletek bevételei</span>
+                <span class="sub-lbl">Kapott kamatok, árfolyamnyereség</span>
+              </div>
+              <div class="input-unit">
+                <input type="number" id="m6_finIncome" value="15000" step="100" oninput="calcMod6()" />
+                <span class="unit-tag cur-label">Ft</span>
+              </div>
+            </div>
+            <div class="form-row">
+              <div class="form-label">
+                <span class="main-lbl">Üzemi (üzleti) tevékenység eredménye</span>
+                <span class="sub-lbl">EBIT / Üzemi eredmény</span>
+              </div>
+              <div class="input-unit">
+                <input type="number" id="m6_ebit" value="145000" step="100" oninput="calcMod6()" />
+                <span class="unit-tag cur-label">Ft</span>
+              </div>
+            </div>
+            <div class="form-row">
+              <div class="form-label">
+                <span class="main-lbl">Szokásos vállalkozási eredmény</span>
+                <span class="sub-lbl">Üzemi + Pénzügyi eredmény</span>
+              </div>
+              <div class="input-unit">
+                <input type="number" id="m6_ordinaryProfit" value="138000" step="100" oninput="calcMod6()" />
+                <span class="unit-tag cur-label">Ft</span>
+              </div>
+            </div>
+            <div class="form-row">
+              <div class="form-label">
+                <span class="main-lbl">Adózás előtti eredmény</span>
+                <span class="sub-lbl">EBT</span>
+              </div>
+              <div class="input-unit">
+                <input type="number" id="m6_ebt" value="135000" step="100" oninput="calcMod6()" />
+                <span class="unit-tag cur-label">Ft</span>
+              </div>
+            </div>
+            <div class="form-row">
+              <div class="form-label">
+                <span class="main-lbl">Adózott eredmény</span>
+                <span class="sub-lbl">Nettó eredmény</span>
+              </div>
+              <div class="input-unit">
+                <input type="number" id="m6_netProfit" value="115000" step="100" oninput="calcMod6()" />
+                <span class="unit-tag cur-label">Ft</span>
+              </div>
+            </div>
+            <div class="form-row">
+              <div class="form-label">
+                <span class="main-lbl">Mérleg szerinti eredmény</span>
+                <span class="sub-lbl">Osztalék utáni eredmény</span>
+              </div>
+              <div class="input-unit">
+                <input type="number" id="m6_retainedProfit" value="115000" step="100" oninput="calcMod6()" />
+                <span class="unit-tag cur-label">Ft</span>
+              </div>
+            </div>
+            <div class="form-row">
+              <div class="form-label">
+                <span class="main-lbl">Értékcsökkenési leírás (ÉCS)</span>
+                <span class="sub-lbl">Tárgyévi amortizáció</span>
+              </div>
+              <div class="input-unit">
+                <input type="number" id="m6_depreciation" value="45000" step="100" oninput="calcMod6()" />
+                <span class="unit-tag cur-label">Ft</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Szűrő gombok a 19 mutatóhoz -->
+        <div class="filter-bar no-print">
+          <button type="button" class="filter-btn active" data-filter="all" onclick="filterMod6Cards('all')">Összes mutató (19)</button>
+          <button type="button" class="filter-btn" data-filter="g1" onclick="filterMod6Cards('g1')">I. Vagyoni helyzet (9)</button>
+          <button type="button" class="filter-btn" data-filter="g2" onclick="filterMod6Cards('g2')">II. Likviditás (4)</button>
+          <button type="button" class="filter-btn" data-filter="g3" onclick="filterMod6Cards('g3')">III. Jövedelmezőség (6)</button>
+        </div>
+
+        <!-- I. Vagyoni helyzet -->
+        <div class="panel" id="m6_panel_g1">
+          <div class="panel-header">
+            <span class="panel-title">&gt; I. Vagyoni helyzet értékelése (9 mutató)</span>
+          </div>
+          <div class="ratio-cards-grid" id="m6_group1Body"></div>
+        </div>
+
+        <!-- II. Likviditási helyzet -->
+        <div class="panel" id="m6_panel_g2">
+          <div class="panel-header">
+            <span class="panel-title">&gt; II. Likviditási helyzet értékelése (4 mutató)</span>
+          </div>
+          <div class="ratio-cards-grid" id="m6_group2Body"></div>
+        </div>
+
+        <!-- III. Jövedelmezőség -->
+        <div class="panel" id="m6_panel_g3">
+          <div class="panel-header">
+            <span class="panel-title">&gt; III. Jövedelmezőség értékelése (6 mutató)</span>
+          </div>
+          <div class="ratio-cards-grid" id="m6_group3Body"></div>
+        </div>
+
+        <!-- SVG Mutató-áttekintő grafikon -->
+        <div class="panel">
+          <div class="panel-header">
+            <span class="panel-title">&gt; Kulcsmutatók összesített SVG áttekintő grafikonja</span>
+          </div>
+          <div class="chart-wrap" id="m6_chartContainer"></div>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- System Footer -->
+    <footer class="sys-footer">
+      <span>VERTEX CONTROLLING // RENDSZER ÁLLAPOT: AKTÍV</span>
+      <span>KÉSZÍTETTE: VERTEX &amp; CYBER GOJZU</span>
+    </footer>
+  </div>
+
+  <!-- ========================================================================
+       JSON EXPORT / IMPORT MODAL (FÁJL MENTÉS ÉS VISSZATÖLTÉSSEL)
+       ======================================================================== -->
+  <div class="modal-backdrop" id="jsonModal">
+    <div class="modal-box">
+      <div class="panel-header">
+        <span class="panel-title">&gt; TELJES MUNKAMENET JSON MENTÉS ÉS VISSZATÖLTÉS</span>
+        <button type="button" class="btn btn-sm" onclick="closeJsonModal()">✕</button>
+      </div>
+      <p style="font-size:12px; color:var(--matrix-mid);">
+        Mentse le a teljes munkamenetet .JSON fájlba, vagy töltsön vissza egy korábban mentett JSON fájlt / szöveget.
+      </p>
+      <textarea id="jsonTextarea"></textarea>
+      <div style="display:flex; flex-wrap:wrap; justify-content:space-between; gap:8px;">
+        <div style="display:flex; gap:8px;">
+          <button type="button" class="btn btn-primary" onclick="downloadJsonFile()">Letöltés .JSON fájlként</button>
+          <label class="btn btn-amber" style="cursor:pointer;">
+            Visszatöltés .JSON fájlból
+            <input type="file" id="jsonFileInput" accept=".json,application/json" style="display:none;" onchange="handleJsonFileUpload(event)" />
+          </label>
+        </div>
+        <div style="display:flex; gap:8px;">
+          <button type="button" class="btn" onclick="copyJsonToClipboard()">Másolás vágólapra</button>
+          <button type="button" class="btn btn-primary" onclick="importJsonFromModal()">Alkalmazás szövegből</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Banner -->
+  <div class="toast" id="toast"></div>
+
+  <!-- ========================================================================
+       CORE JAVASCRIPT ENGINE (100% VANILLA JS, ZERO EXTERNAL DEPENDENCIES)
+       ======================================================================== -->
+  <script>
+    "use strict";
+
+    // Global State
+    let currentCurrency = "Ft";
+    let mod3Mode = "total"; // 'total' | 'unit'
+    let mod2Operations = [];
+    let mod4Products = [];
+    let mod5CostItems = [];
+    let mod6ExportSnapshot = [];
+
+    const STORAGE_KEY = "vertex_controlling_profiles_v2";
+
+    const DEFAULT_MOD2_OPS = [
+      { name: "Műszaki rajz és technológiai utasítás áttekintése", type: "prep", min: 8.5 },
+      { name: "CNC megmunkálóközpont beállítása és nullpont bemérés", type: "prep", min: 18.0 },
+      { name: "Szerszámtár összeállítása és bemérése", type: "prep", min: 11.5 },
+      { name: "Próbadarab megmunkálása és első darab ellenőrzése", type: "prep", min: 9.0 },
+      { name: "Nyersanyag befogása a készülékbe", type: "prod", min: 1.25 },
+      { name: "Nagyoló marási művelet (1. felfogás)", type: "prod", min: 4.6 },
+      { name: "Simító marási művelet (1. felfogás)", type: "prod", min: 3.15 },
+      { name: "Munkadarab átfordítása és rögzítése", type: "prod", min: 0.95 },
+      { name: "Furatok készítése és menetfúrás", type: "prod", min: 2.8 },
+      { name: "Külső kontúr finommegmunkálása", type: "prod", min: 2.1 },
+      { name: "Sorjázás és élletörés kézi szerszámmal", type: "prod", min: 1.1 },
+      { name: "Közbenső tolómérős és idomszeres ellenőrzés", type: "prod", min: 0.75 },
+      { name: "Munkadarab kivétele és tisztítása", type: "prod", min: 0.55 },
+      { name: "Késztermék csomagolása és dokumentálása", type: "prod", min: 0.45 }
+    ];
+
+    // ========================================================================
+    // MATRIX DIGITAL RAIN CANVAS ENGINE
+    // ========================================================================
+    (function initMatrixRain() {
+      const canvas = document.getElementById("matrixCanvas");
+      const ctx = canvas.getContext("2d");
+      const chars = "01VERTEXCYBERGOJZUSOMEXCONTROLLING$#%@&*+-=<>";
+      const fontSize = 14;
+      let columns = 0;
+      let drops = [];
+
+      function resizeCanvas() {
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+        columns = Math.floor(canvas.width / fontSize);
+        drops = Array.from({ length: columns }, () => Math.floor(Math.random() * -40));
+      }
+
+      resizeCanvas();
+      window.addEventListener("resize", resizeCanvas);
+
+      function drawRain() {
+        if (!document.body.classList.contains("rain-off")) {
+          ctx.fillStyle = "rgba(3, 8, 4, 0.08)";
+          ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+          ctx.fillStyle = "#00ff41";
+          ctx.font = fontSize + "px monospace";
+
+          for (let i = 0; i < drops.length; i++) {
+            const text = chars.charAt(Math.floor(Math.random() * chars.length));
+            ctx.fillText(text, i * fontSize, drops[i] * fontSize);
+
+            if (drops[i] * fontSize > canvas.height && Math.random() > 0.975) {
+              drops[i] = 0;
+            }
+            drops[i]++;
+          }
+        }
+        requestAnimationFrame(drawRain);
+      }
+
+      requestAnimationFrame(drawRain);
+    })();
+
+    function toggleRain() {
+      const isOff = document.body.classList.toggle("rain-off");
+      document.getElementById("rainToggleBtn").textContent = isOff ? "[ESŐ: KI]" : "[ESŐ: BE]";
+    }
+
+    function toggleCRT() {
+      const isOff = document.body.classList.toggle("crt-off");
+      document.getElementById("crtToggleBtn").textContent = isOff ? "[CRT: KI]" : "[CRT: BE]";
+    }
+
+    function toggleLearningMode() {
+      const isOff = document.body.classList.toggle("learning-off");
+      document.getElementById("learningToggleBtn").textContent = isOff
+        ? "[TANULÁSI MÓD: KI]"
+        : "[TANULÁSI MÓD: BE]";
+      showToast(isOff ? "Tanulási mód kikapcsolva" : "Tanulási mód bekapcsolva");
+    }
+
+    // ========================================================================
+    // WELCOME SOMEX SPLASH & NAVIGATION
+    // ========================================================================
+    function openSplash() {
+      document.getElementById("somexSplash").classList.remove("hidden");
+    }
+
+    function dismissSplash() {
+      document.getElementById("somexSplash").classList.add("hidden");
+    }
+
+    function bootSomexDemo() {
+      document.getElementById("companyName").value = "SOMEX Ipari Kft.";
+      updateHeaderSubtitle();
+      loadMod1Preset(2);
+      loadMod2Preset(2);
+      loadMod3Preset(2);
+      loadMod4Preset(2);
+      loadMod5Preset("cc666_may");
+      loadMod6Preset("somex");
+      dismissSplash();
+      showToast("SOMEX Ipari Kft. teljes tesztadat-csomag betöltve!");
+    }
+
+    function bootLearningMode() {
+      document.body.classList.remove("learning-off");
+      document.getElementById("learningToggleBtn").textContent = "[TANULÁSI MÓD: BE]";
+      dismissSplash();
+      showToast("Tanulási mód aktív: minden modul tetején látható a módszertani útmutató.");
+    }
+
+    function switchTab(tabId) {
+      document.querySelectorAll(".tab-btn").forEach(btn => {
+        btn.classList.toggle("active", btn.dataset.tab === tabId);
+      });
+      document.querySelectorAll(".module-section").forEach(sec => {
+        sec.classList.toggle("active", sec.id === tabId);
+      });
+    }
+
+    // ========================================================================
+    // FORMATTING & HELPER UTILITIES
+    // ========================================================================
+    function getVal(id) {
+      const el = document.getElementById(id);
+      if (!el) return 0;
+      const v = parseFloat(el.value);
+      return isFinite(v) ? v : 0;
+    }
+
+    function setVal(id, v) {
+      const el = document.getElementById(id);
+      if (el) el.value = v;
+    }
+
+    function getPrecision(defaultDec = null) {
+      if (defaultDec !== null) return defaultDec;
+      const p = parseInt(document.getElementById("precisionSelect")?.value ?? "2", 10);
+      return isFinite(p) ? p : 2;
+    }
+
+    function fmtNum(val, forceDec = null) {
+      if (val === null || val === undefined || !isFinite(val)) return "—";
+      const dec = getPrecision(forceDec);
+      return val.toLocaleString("hu-HU", {
+        minimumFractionDigits: dec,
+        maximumFractionDigits: dec
+      });
+    }
+
+    function fmtCur(val, forceDec = null) {
+      if (val === null || val === undefined || !isFinite(val)) return "—";
+      return `${fmtNum(val, forceDec)} ${currentCurrency}`;
+    }
+
+    function fmtPct(val, forceDec = 2) {
+      if (val === null || val === undefined || !isFinite(val)) return "—";
+      return `${fmtNum(val, forceDec)}%`;
+    }
+
+    function safeDiv(num, den) {
+      if (!isFinite(num) || !isFinite(den) || Math.abs(den) < 1e-12) return null;
+      return num / den;
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function updateCurrency() {
+      currentCurrency = document.getElementById("currencySelect").value || "Ft";
+      document.querySelectorAll(".cur-label").forEach(el => {
+        el.textContent = currentCurrency;
+      });
+      recalculateAll();
+    }
+
+    function updateHeaderSubtitle() {
+      const comp = document.getElementById("companyName").value || "SOMEX Ipari Kft.";
+      document.getElementById("printHeaderSubtitle").textContent =
+        `Vállalat: ${comp} // Vertex Controlling — Készítette: Vertex & Cyber Gojzu`;
+    }
+
+    let toastTimer = null;
+    function showToast(msg) {
+      const t = document.getElementById("toast");
+      t.textContent = `>_ ${msg}`;
+      t.classList.add("show");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => t.classList.remove("show"), 3200);
+    }
+
+    // ========================================================================
+    // MODUL 01: TELJESÍTMÉNYTERVEZÉS
+    // ========================================================================
+    function loadMod1Preset(num) {
+      if (num === 2) {
+        setVal("m1_emp", 200);
+        setVal("m1_hoursPerEmp", 1600);
+        setVal("m1_sellableShare", 92);
+        setVal("m1_machineShare", 65);
+        setVal("m1_plannedRevEft", 1450000);
+        setVal("m1_matRatio", 52);
+        setVal("m1_matMarkup", 32);
+        setVal("m1_laborPrice", 5400);
+        setVal("m1_machinePrice", 9200);
+        setVal("m1_otherEft", 36000);
+        showToast("2. példa / SOMEX (200 fő) betöltve");
+      } else {
+        setVal("m1_emp", 300);
+        setVal("m1_hoursPerEmp", 1560);
+        setVal("m1_sellableShare", 95);
+        setVal("m1_machineShare", 72);
+        setVal("m1_plannedRevEft", 1725000);
+        setVal("m1_matRatio", 56);
+        setVal("m1_matMarkup", 36);
+        setVal("m1_laborPrice", 5000);
+        setVal("m1_machinePrice", 8900);
+        setVal("m1_otherEft", 48000);
+        showToast("1. példa (300 fő) betöltve");
+      }
+      calcMod1();
+    }
+
+    function calcMod1() {
+      const emp = getVal("m1_emp");
+      const hoursPerEmp = getVal("m1_hoursPerEmp");
+      const sellableShare = getVal("m1_sellableShare");
+      const machineShare = getVal("m1_machineShare");
+      const plannedRevEft = getVal("m1_plannedRevEft");
+      const matRatio = getVal("m1_matRatio");
+      const matMarkupPct = getVal("m1_matMarkup");
+      const laborPrice = getVal("m1_laborPrice");
+      const machinePrice = getVal("m1_machinePrice");
+      const otherEft = getVal("m1_otherEft");
+
+      const totalHours = emp * hoursPerEmp;
+      const sellableHours = totalHours * (sellableShare / 100);
+      const machineHours = sellableHours * (machineShare / 100);
+      const laborHours = sellableHours - machineHours;
+
+      const laborRevFt = laborHours * laborPrice;
+      const machineRevFt = machineHours * machinePrice;
+      const timeRevTotal = laborRevFt + machineRevFt;
+
+      const matCost = plannedRevEft * 1000 * (matRatio / 100);
+      const matMarkupVal = matCost * (matMarkupPct / 100);
+      const matWithMarkup = matCost * (1 + matMarkupPct / 100);
+      const otherFt = otherEft * 1000;
+
+      const totalPerformance = timeRevTotal + matWithMarkup + otherFt;
+
+      document.getElementById("m1_resTotal").textContent = `${fmtNum(totalPerformance, 0)} Ft`;
+      document.getElementById("m1_resTotalEft").textContent = `${fmtNum(totalPerformance / 1000, 0)} eFt`;
+      document.getElementById("m1_resSellableHours").textContent = `${fmtNum(sellableHours, 0)} óra`;
+      document.getElementById("m1_resHoursSplit").textContent =
+        `Munka: ${fmtNum(laborHours, 0)} óra | Gépi: ${fmtNum(machineHours, 0)} óra`;
+      document.getElementById("m1_resMatTotal").textContent = `${fmtNum(matWithMarkup / 1000, 0)} eFt`;
+      document.getElementById("m1_resMatNote").textContent =
+        `Anyag (c): ${fmtNum(matCost / 1000, 0)} eFt + Pótlék: ${fmtNum(matMarkupVal / 1000, 0)} eFt`;
+
+      const rows = [
+        ["11", "Teljesíthető órák összesen", "(1) × (2)", fmtNum(totalHours, 0), "óra/év"],
+        ["12", "Értékesíthető órák összesen (a)", "(11) × (3)%", fmtNum(sellableHours, 0), "óra/év"],
+        ["13", "Értékesíthető órákból kézi munkaóra (a_munka)", "(12) × (100 − (4))%", fmtNum(laborHours, 0), "óra/év"],
+        ["14", "Értékesíthető órákból gépi idő (a_gépi)", "(12) × (4)%", fmtNum(machineHours, 0), "óra/év"],
+        ["15", "Munkaórák és gépi órák értéke (a · b)", "(13 × 8) + (14 × 9)", fmtNum(timeRevTotal, 0), "Ft"],
+        ["16a", "Anyagköltség értéke (c)", "(5) × (6)%", fmtNum(matCost / 1000, 0), "eFt"],
+        ["16b", "Anyagérték anyagpótlékkal: c × (1 + d/100)", "(16a) × (1 + (7)/100)", fmtNum(matWithMarkup / 1000, 0), "eFt"],
+        ["16c", "Egyéb kalkulációs elemek (e)", "Közvetlen érték", fmtNum(otherFt / 1000, 0), "eFt"],
+        ["∑", "Vállalkozási teljesítmény", "(a·b) + (c·(1+d/100)) + e", fmtNum(totalPerformance, 0), "Ft"]
+      ];
+
+      document.getElementById("m1_breakdownBody").innerHTML = rows.map((r, i) => `
+        <tr class="${i === rows.length - 1 ? "total-row" : ""}">
+          <td>${r[0]}</td>
+          <td>${r[1]}</td>
+          <td><span class="formula-tag">${r[2]}</span></td>
+          <td class="num">${r[3]}</td>
+          <td>${r[4]}</td>
+        </tr>
+      `).join("");
+
+      document.getElementById("m1_liveFormula").innerHTML =
+        `((${fmtNum(laborHours, 0)} óra × ${fmtNum(laborPrice, 0)} Ft) + (${fmtNum(machineHours, 0)} óra × ${fmtNum(machinePrice, 0)} Ft)) + ` +
+        `(${fmtNum(matCost, 0)} Ft × (1 + ${fmtNum(matMarkupPct, 1)}/100)) + ${fmtNum(otherFt, 0)} Ft = ` +
+        `<span style="color:var(--matrix-bright);">${fmtNum(totalPerformance, 0)} Ft (${fmtNum(totalPerformance / 1000, 0)} eFt)</span>`;
+
+      renderMod1Chart(laborRevFt, machineRevFt, matWithMarkup, otherFt, totalPerformance);
+    }
+
+    function renderMod1Chart(laborRev, machineRev, matTotal, otherVal, total) {
+      const container = document.getElementById("m1_chartContainer");
+      const safeTotal = Math.max(total, 1);
+      const parts = [
+        { label: "Kézi munkaóra", val: laborRev, color: "#00ff41" },
+        { label: "Gépi idő értéke", val: machineRev, color: "#00f0ff" },
+        { label: "Anyag + pótlék", val: matTotal, color: "#ffb000" },
+        { label: "Egyéb elemek (e)", val: otherVal, color: "#ff2a55" }
+      ];
+
+      let xCursor = 20;
+      const barW = 680;
+      const rects = parts.map(p => {
+        const w = Math.max(0, (p.val / safeTotal) * barW);
+        const pct = (p.val / safeTotal) * 100;
+        const r = `<rect x="${xCursor}" y="28" width="${w}" height="34" fill="${p.color}" fill-opacity="0.82" stroke="#030804" stroke-width="1"/>`;
+        xCursor += w;
+        return { ...p, rect: r, pct };
+      });
+
+      const legends = rects.map((p, idx) => {
+        const lx = 20 + idx * 172;
+        return `
+          <rect x="${lx}" y="76" width="12" height="12" fill="${p.color}"/>
+          <text x="${lx + 17}" y="86" fill="#d8ffe0" font-size="11" font-family="monospace">${p.label}: ${fmtNum(p.pct, 1)}%</text>
+        `;
+      }).join("");
+
+      container.innerHTML = `
+        <svg viewBox="0 0 720 105">
+          <text x="20" y="18" fill="#00ff41" font-size="11" font-weight="bold" font-family="monospace">TELJESÍTMÉNY STRUKTÚRA MEGOSZLÁSA (ÖSSZESEN: ${fmtNum(total / 1000, 0)} eFt)</text>
+          ${rects.map(r => r.rect).join("")}
+          ${legends}
+        </svg>
+      `;
+    }
+
+    // ========================================================================
+    // MODUL 02: GYÁRTÁSI IDŐ SZÁMÍTÁSA
+    // ========================================================================
+    function loadMod2Preset(num = 1) {
+      if (num === 2) {
+        mod2Operations = [
+          { name: "CNC gép beállítása és szerszámbemérés", type: "prep", min: 22.5 },
+          { name: "Nullpont felvétele és próbadarab mérése", type: "prep", min: 7.5 },
+          { name: "Nyersdarab befogása", type: "prod", min: 0.6 },
+          { name: "Automata CNC megmunkálási ciklus", type: "prod", min: 4.8 },
+          { name: "Sorjázás és minőségellenőrzés", type: "prod", min: 1.1 }
+        ];
+        setVal("m2_qty", 120);
+        setVal("m2_prepExtraPct", 10);
+        setVal("m2_prodExtraPct", 8);
+        setVal("m2_prodRestPct", 5);
+        renderMod2Ops();
+        calcMod2();
+        showToast("SOMEX CNC-széria (120 db) betöltve");
+        return;
+      }
+      mod2Operations = DEFAULT_MOD2_OPS.map(o => ({ ...o }));
+      setVal("m2_qty", 43);
+      setVal("m2_prepExtraPct", 12);
+      setVal("m2_prodExtraPct", 12);
+      setVal("m2_prodRestPct", 6);
+      renderMod2Ops();
+      calcMod2();
+      showToast("Sorozatgyártás (43 db, 14 művelet) betöltve");
+    }
+
+    function addMod2Row() {
+      mod2Operations.push({ name: "Új gyártási művelet", type: "prod", min: 1.5 });
+      renderMod2Ops();
+      calcMod2();
+    }
+
+    function deleteMod2Row(idx) {
+      if (mod2Operations.length <= 1) {
+        showToast("Legalább 1 műveletnek maradnia kell!");
+        return;
+      }
+      mod2Operations.splice(idx, 1);
+      renderMod2Ops();
+      calcMod2();
+    }
+
+    function updateMod2Op(idx, field, val) {
+      if (field === "min") {
+        mod2Operations[idx].min = parseFloat(val) || 0;
+      } else {
+        mod2Operations[idx][field] = val;
+      }
+      calcMod2();
+    }
+
+    function renderMod2Ops() {
+      const tbody = document.getElementById("m2_opsBody");
+      tbody.innerHTML = mod2Operations.map((op, idx) => `
+        <tr>
+          <td>${idx + 1}.</td>
+          <td>
+            <input type="text" value="${escapeHtml(op.name)}" style="width:100%;" oninput="updateMod2Op(${idx}, 'name', this.value)" />
+          </td>
+          <td>
+            <select style="width:100%;" onchange="updateMod2Op(${idx}, 'type', this.value)">
+              <option value="prep" ${op.type === "prep" ? "selected" : ""}>Előkészítés</option>
+              <option value="prod" ${op.type === "prod" ? "selected" : ""}>Gyártás főidő</option>
+            </select>
+          </td>
+          <td class="num">
+            <input type="number" value="${op.min}" step="0.01" style="width:82px;" oninput="updateMod2Op(${idx}, 'min', this.value)" />
+          </td>
+          <td class="no-print">
+            <button type="button" class="btn btn-sm btn-danger" onclick="deleteMod2Row(${idx})" title="Művelet törlése">✕</button>
+          </td>
+        </tr>
+      `).join("");
+    }
+
+    function calcMod2() {
+      const qty = Math.max(1, getVal("m2_qty"));
+      const prepExtraPct = getVal("m2_prepExtraPct");
+      const prodExtraPct = getVal("m2_prodExtraPct");
+      const prodRestPct = getVal("m2_prodRestPct");
+
+      let prepBase = 0;
+      let prodBase = 0;
+      mod2Operations.forEach(op => {
+        const m = Number(op.min) || 0;
+        if (op.type === "prep") prepBase += m;
+        else prodBase += m;
+      });
+
+      // Kerekítésmentes pontos számítás (3 tizedesjegy pontossággal)
+      const prepExtraMin = prepBase * (prepExtraPct / 100);
+      const prepActual = prepBase + prepExtraMin;
+
+      const prodExtraMin = prodBase * (prodExtraPct / 100);
+      const prodRestMin = prodBase * (prodRestPct / 100);
+      const unitProdTime = prodBase + prodExtraMin + prodRestMin;
+
+      const batchProdTime = unitProdTime * qty;
+      const totalOrderTime = batchProdTime + prepActual;
+      const totalHours = totalOrderTime / 60;
+      const shifts8h = totalHours / 8;
+
+      document.getElementById("m2_resTotalMin").textContent = `${fmtNum(totalOrderTime, 3)} perc`;
+      document.getElementById("m2_resTotalHours").textContent = `${fmtNum(totalHours, 3)} óra`;
+      document.getElementById("m2_resPrepActual").textContent = `${fmtNum(prepActual, 3)} perc`;
+      document.getElementById("m2_resPrepNote").textContent =
+        `Alap: ${fmtNum(prepBase, 3)} + Kieg.: ${fmtNum(prepExtraMin, 3)} perc`;
+      document.getElementById("m2_resUnitTime").textContent = `${fmtNum(unitProdTime, 3)} perc/db`;
+      document.getElementById("m2_resProdNote").textContent =
+        `Alap: ${fmtNum(prodBase, 3)} + Kieg.: ${fmtNum(prodExtraMin, 3)} + Pihenő: ${fmtNum(prodRestMin, 3)}`;
+      document.getElementById("m2_resShifts").textContent = `${fmtNum(shifts8h, 2)} műszak`;
+
+      const rows = [
+        ["Előkészítés alapideje", "∑ Előkészítő műveletek", prepBase],
+        ["Előkészítés kiegészítő ideje", `Alap × ${prepExtraPct}%`, prepExtraMin],
+        ["Előkészítés tényleges ideje", "Alap + Kiegészítő", prepActual],
+        ["Gyártás alapideje (1 db)", "∑ Gyártás főidő műveletek", prodBase],
+        ["Gyártás kiegészítő ideje (1 db)", `Alap × ${prodExtraPct}%`, prodExtraMin],
+        ["Gyártási pihenőidő (1 db)", `Alap × ${prodRestPct}%`, prodRestMin],
+        ["Egy egység gyártási ideje", "Alap + Kiegészítő + Pihenő", unitProdTime],
+        [`Sorozatgyártási idő (${qty} db)`, `Egy egység ideje × ${qty} db`, batchProdTime],
+        ["Teljes megbízás kivitelezési ideje", "Sorozatgyártási idő + Előkészítés", totalOrderTime]
+      ];
+
+      document.getElementById("m2_breakdownBody").innerHTML = rows.map((r, i) => `
+        <tr class="${i === rows.length - 1 ? "total-row" : ""}">
+          <td>${r[0]}</td>
+          <td><span class="formula-tag">${r[1]}</span></td>
+          <td class="num">${fmtNum(r[2], 3)} perc</td>
+          <td class="num">${fmtNum(r[2] / 60, 3)} óra</td>
+        </tr>
+      `).join("");
+
+      document.getElementById("m2_liveFormula").innerHTML =
+        `Előkészítés = ${fmtNum(prepBase, 3)} × (1 + ${prepExtraPct}/100) = <strong>${fmtNum(prepActual, 3)} perc</strong> | ` +
+        `1 egység = ${fmtNum(prodBase, 3)} × (1 + ${prodExtraPct}/100 + ${prodRestPct}/100) = <strong>${fmtNum(unitProdTime, 3)} perc</strong><br/>` +
+        `Teljes kivitelezési idő = (${fmtNum(unitProdTime, 3)} × ${qty} db) + ${fmtNum(prepActual, 3)} = ` +
+        `<span style="color:var(--matrix-bright);">${fmtNum(totalOrderTime, 3)} perc (${fmtNum(totalHours, 3)} óra = ${fmtNum(shifts8h, 2)} db 8 órás műszak)</span>`;
+
+      renderMod2Chart(prepActual, prodBase * qty, (prodExtraMin + prodRestMin) * qty, totalOrderTime);
+    }
+
+    function renderMod2Chart(prepMin, baseProdMin, allowanceMin, totalMin) {
+      const container = document.getElementById("m2_chartContainer");
+      const safeTot = Math.max(totalMin, 0.001);
+      const items = [
+        { label: "Előkészítés tényleges ideje", val: prepMin, color: "#00f0ff" },
+        { label: "Sorozat alap gyártási főidő", val: baseProdMin, color: "#00ff41" },
+        { label: "Kiegészítő és pihenőidő pótlékok", val: allowanceMin, color: "#ffb000" }
+      ];
+
+      const bars = items.map((it, i) => {
+        const y = 30 + i * 32;
+        const w = Math.max(2, (it.val / safeTot) * 410);
+        const pct = (it.val / safeTot) * 100;
+        return `
+          <text x="15" y="${y + 14}" fill="#d8ffe0" font-size="11" font-family="monospace">${it.label}</text>
+          <rect x="255" y="${y}" width="${w}" height="18" fill="${it.color}" fill-opacity="0.85"/>
+          <text x="${262 + w}" y="${y + 13}" fill="${it.color}" font-size="11" font-weight="bold" font-family="monospace">${fmtNum(it.val, 2)} p (${fmtNum(pct, 1)}%)</text>
+        `;
+      }).join("");
+
+      container.innerHTML = `
+        <svg viewBox="0 0 740 135">
+          <text x="15" y="18" fill="#00ff41" font-size="11" font-weight="bold" font-family="monospace">IDŐMEGOSZLÁS ELEMZÉS (ÖSSZESEN: ${fmtNum(totalMin, 3)} PERC)</text>
+          ${bars}
+        </svg>
+      `;
+    }
+
+    // ========================================================================
+    // MODUL 03: FEDEZETI PONT ÉS KAPACITÁSKIHASZNÁLÁS (CVP)
+    // ========================================================================
+    function setMod3Mode(mode) {
+      mod3Mode = mode;
+      document.getElementById("m3_modeTotalBtn").classList.toggle("active", mode === "total");
+      document.getElementById("m3_modeUnitBtn").classList.toggle("active", mode === "unit");
+      document.getElementById("m3_totalInputs").style.display = mode === "total" ? "block" : "none";
+      document.getElementById("m3_unitInputs").style.display = mode === "unit" ? "block" : "none";
+      calcMod3();
+    }
+
+    function loadMod3Preset(num) {
+      if (num === 1) {
+        setMod3Mode("total");
+        setVal("m3_totalRev", 925000000);
+        setVal("m3_totalVc", 595000000);
+        setVal("m3_fc", 305000000);
+        setVal("m3_qty", 220500);
+        setVal("m3_capacity", 320000);
+        setVal("m3_newPrice", 3800);
+        showToast("1. példa (220.500 db) betöltve");
+      } else if (num === 2) {
+        setMod3Mode("total");
+        setVal("m3_totalRev", 823000000);
+        setVal("m3_totalVc", 531000000);
+        setVal("m3_fc", 265000000);
+        setVal("m3_qty", 196020);
+        setVal("m3_capacity", 297000);
+        setVal("m3_newPrice", 3600);
+        showToast("2. példa / SOMEX (196.020 db) betöltve");
+      } else if (num === 3) {
+        setMod3Mode("unit");
+        setVal("m3_priceUnit", 110);
+        setVal("m3_vcUnit", 80);
+        setVal("m3_fc", 5200000);
+        setVal("m3_qty", 180000);
+        setVal("m3_capacity", 220000);
+        setVal("m3_newPrice", 105);
+        showToast("Radírceruza (110 Ft) betöltve");
+      } else {
+        setMod3Mode("unit");
+        setVal("m3_priceUnit", 82);
+        setVal("m3_vcUnit", 54);
+        setVal("m3_fc", 3960000);
+        setVal("m3_qty", 150000);
+        setVal("m3_capacity", 200000);
+        setVal("m3_newPrice", 78);
+        showToast("Radír (82 Ft) betöltve");
+      }
+      calcMod3();
+    }
+
+    function calcMod3() {
+      const fc = getVal("m3_fc");
+      const qty = getVal("m3_qty");
+      const cap = getVal("m3_capacity");
+      const newPrice = getVal("m3_newPrice");
+
+      let priceUnit = 0;
+      let vcUnit = 0;
+
+      if (mod3Mode === "total") {
+        const totalRev = getVal("m3_totalRev");
+        const totalVc = getVal("m3_totalVc");
+        priceUnit = qty > 0 ? totalRev / qty : 0;
+        vcUnit = qty > 0 ? totalVc / qty : 0;
+      } else {
+        priceUnit = getVal("m3_priceUnit");
+        vcUnit = getVal("m3_vcUnit");
+      }
+
+      const unitMargin = priceUnit - vcUnit;
+      const bepUnits = unitMargin > 0 ? fc / unitMargin : null;
+      const bepVal = bepUnits !== null ? bepUnits * priceUnit : null;
+      const capUtil = cap > 0 ? (qty / cap) * 100 : null;
+      const coverageUnits = bepUnits !== null ? qty - bepUnits : null;
+      const coverageVal = coverageUnits !== null ? coverageUnits * priceUnit : null;
+
+      const newUnitMargin = newPrice - vcUnit;
+      const newBepUnits = newUnitMargin > 0 ? fc / newUnitMargin : null;
+      const newBepVal = newBepUnits !== null ? newBepUnits * newPrice : null;
+
+      document.getElementById("m3_resBepUnits").textContent =
+        bepUnits !== null ? `${fmtNum(bepUnits, 0)} db` : "N/A";
+      document.getElementById("m3_resBepVal").textContent =
+        bepVal !== null ? `Fedezeti árbevétel: ${fmtCur(bepVal, 0)}` : "Negatív vagy nulla fedezet!";
+
+      document.getElementById("m3_resCapUtil").textContent =
+        capUtil !== null ? fmtPct(capUtil, 2) : "—";
+      document.getElementById("m3_resUnitSummary").textContent =
+        `p = ${fmtCur(priceUnit, 2)} | v = ${fmtCur(vcUnit, 2)} | Fedezet = ${fmtCur(unitMargin, 2)}/db`;
+
+      const covEl = document.getElementById("m3_resCoverage");
+      if (coverageUnits !== null) {
+        const sign = coverageUnits >= 0 ? "+" : "";
+        covEl.textContent = `${sign}${fmtNum(coverageUnits, 0)} db`;
+        covEl.style.color = coverageUnits >= 0 ? "var(--matrix-bright)" : "var(--crimson)";
+        document.getElementById("m3_resCoverageVal").textContent =
+          `${coverageUnits >= 0 ? "Túlfedezettség" : "Alulfedezettség"}: ${sign}${fmtCur(coverageVal, 0)}`;
+      } else {
+        covEl.textContent = "—";
+        document.getElementById("m3_resCoverageVal").textContent = "—";
+      }
+
+      document.getElementById("m3_resNewBep").textContent =
+        newBepUnits !== null ? `${fmtNum(newBepUnits, 0)} db` : "—";
+      const capWarn = newBepUnits !== null && cap > 0 && newBepUnits > cap
+        ? ` <span class="badge badge-crit">FIGYELEM: MEGHALADJA A KAPACITÁST (${fmtNum(cap, 0)} db)!</span>`
+        : "";
+      document.getElementById("m3_resNewBepVal").innerHTML =
+        newBepVal !== null
+          ? `Új fedezeti árbevétel: ${fmtCur(newBepVal, 0)}${capWarn}`
+          : "Adjon meg Vktg-nél nagyobb új árat";
+
+      document.getElementById("m3_liveFormula").innerHTML =
+        `Fedezeti pont = ${fmtNum(fc, 0)} / (${fmtNum(priceUnit, 2)} − ${fmtNum(vcUnit, 2)}) = ` +
+        `<span style="color:var(--matrix-bright);">${bepUnits !== null ? fmtNum(bepUnits, 0) + " db" : "N/A"}</span> | ` +
+        `Új ár (${fmtNum(newPrice, 2)} ${currentCurrency}) mellett = <strong>${newBepUnits !== null ? fmtNum(newBepUnits, 0) + " db" : "N/A"}</strong>${capWarn}`;
+
+      renderMod3Chart(fc, priceUnit, vcUnit, qty, cap, bepUnits, newPrice, newBepUnits);
+    }
+
+    function renderMod3Chart(fc, priceUnit, vcUnit, qty, cap, bepUnits, newPrice, newBepUnits) {
+      const container = document.getElementById("m3_chartContainer");
+      const maxX = Math.max(cap || 100, qty * 1.15, (bepUnits || 0) * 1.25, (newBepUnits || 0) * 1.15, 100);
+      const maxY = Math.max(fc * 1.4, maxX * priceUnit, fc + maxX * vcUnit, 1000);
+
+      const padL = 78, padR = 25, padT = 24, padB = 42;
+      const W = 740, H = 265;
+      const plotW = W - padL - padR;
+      const plotH = H - padT - padB;
+
+      const xToPx = x => padL + (x / maxX) * plotW;
+      const yToPx = y => padT + plotH - (y / maxY) * plotH;
+
+      const x0 = xToPx(0), xEnd = xToPx(maxX);
+      const y0 = yToPx(0);
+      const yFc = yToPx(fc);
+      const yRevEnd = yToPx(maxX * priceUnit);
+      const yTcEnd = yToPx(fc + maxX * vcUnit);
+      const yNewRevEnd = newPrice > 0 ? yToPx(maxX * newPrice) : y0;
+
+      let bepMarker = "";
+      if (bepUnits !== null && bepUnits >= 0 && bepUnits <= maxX) {
+        const bx = xToPx(bepUnits);
+        const by = yToPx(bepUnits * priceUnit);
+        bepMarker = `
+          <line x1="${bx}" y1="${by}" x2="${bx}" y2="${y0}" stroke="#00f0ff" stroke-dasharray="4,3" stroke-width="1.5"/>
+          <circle cx="${bx}" cy="${by}" r="5" fill="#00f0ff" stroke="#030804" stroke-width="1.5"/>
+          <text x="${bx + 6}" y="${by - 8}" fill="#00f0ff" font-size="10" font-weight="bold" font-family="monospace">BEP: ${fmtNum(bepUnits, 0)} db</text>
+        `;
+      }
+
+      let newBepMarker = "";
+      if (newBepUnits !== null && newBepUnits >= 0 && newBepUnits <= maxX && newPrice > 0) {
+        const nbx = xToPx(newBepUnits);
+        const nby = yToPx(newBepUnits * newPrice);
+        newBepMarker = `
+          <circle cx="${nbx}" cy="${nby}" r="4.5" fill="#ffb000" stroke="#030804" stroke-width="1.5"/>
+          <text x="${nbx + 6}" y="${nby + 13}" fill="#ffb000" font-size="10" font-weight="bold" font-family="monospace">Új BEP: ${fmtNum(newBepUnits, 0)} db</text>
+        `;
+      }
+
+      let capLine = "";
+      if (cap > 0 && cap <= maxX) {
+        const cx = xToPx(cap);
+        capLine = `
+          <line x1="${cx}" y1="${padT}" x2="${cx}" y2="${y0}" stroke="#ff2a55" stroke-dasharray="5,4" stroke-width="1.5"/>
+          <text x="${cx - 4}" y="${padT + 12}" text-anchor="end" fill="#ff2a55" font-size="10" font-weight="bold" font-family="monospace">Kapacitás (${fmtNum(cap, 0)} db)</text>
+        `;
+      }
+
+      container.innerHTML = `
+        <svg viewBox="0 0 ${W} ${H}">
+          <!-- Axes -->
+          <line x1="${padL}" y1="${padT}" x2="${padL}" y2="${y0}" stroke="#008f11" stroke-width="1.5"/>
+          <line x1="${padL}" y1="${y0}" x2="${xEnd}" y2="${y0}" stroke="#008f11" stroke-width="1.5"/>
+
+          <!-- Fix cost line -->
+          <line x1="${x0}" y1="${yFc}" x2="${xEnd}" y2="${yFc}" stroke="#ffb000" stroke-dasharray="6,3" stroke-width="1.5"/>
+          <text x="${padL + 6}" y="${yFc - 5}" fill="#ffb000" font-size="10" font-family="monospace">Fix költség: ${fmtNum(fc, 0)}</text>
+
+          <!-- Total Cost Line -->
+          <line x1="${x0}" y1="${yFc}" x2="${xEnd}" y2="${yTcEnd}" stroke="#ff2a55" stroke-width="2"/>
+
+          <!-- Revenue Line -->
+          <line x1="${x0}" y1="${y0}" x2="${xEnd}" y2="${yRevEnd}" stroke="#00ff41" stroke-width="2.2"/>
+
+          <!-- New Price Revenue Line -->
+          ${newPrice > 0 ? `<line x1="${x0}" y1="${y0}" x2="${xEnd}" y2="${yNewRevEnd}" stroke="#ffb000" stroke-dasharray="3,3" stroke-width="1.5"/>` : ""}
+
+          ${capLine}
+          ${bepMarker}
+          ${newBepMarker}
+
+          <!-- Legend -->
+          <text x="${padL}" y="${H - 10}" fill="#00ff41" font-size="10" font-family="monospace">━ Árbevétel</text>
+          <text x="${padL + 105}" y="${H - 10}" fill="#ff2a55" font-size="10" font-family="monospace">━ Összköltség</text>
+          <text x="${padL + 225}" y="${H - 10}" fill="#ffb000" font-size="10" font-family="monospace">┅ Fix ktg / Új ár</text>
+          <text x="${padL + 370}" y="${H - 10}" fill="#00f0ff" font-size="10" font-family="monospace">● Fedezeti pont (BEP)</text>
+        </svg>
+      `;
+    }
+
+    // ========================================================================
+    // MODUL 04: FEDEZETI ÖSSZEG ÉS SZŰK KERESZTMETSZET OPTIMALIZÁLÁS
+    // ========================================================================
+    function loadMod4Preset(num) {
+      if (num === 2) {
+        setVal("m4_hourlyFc", 73800);
+        mod4Products = [
+          { name: "A termék", hours: 95, rate: 1800, price: 240, directCost: 175 },
+          { name: "B termék", hours: 110, rate: 1100, price: 420, directCost: 295 },
+          { name: "C termék", hours: 80, rate: 750, price: 610, directCost: 480 }
+        ];
+        showToast("2. példa / SOMEX (A, B, C termékek) betöltve");
+      } else {
+        setVal("m4_hourlyFc", 84000);
+        mod4Products = [
+          { name: "K termék", hours: 70, rate: 2400, price: 195, directCost: 140 },
+          { name: "L termék", hours: 87, rate: 950, price: 570, directCost: 400 },
+          { name: "M termék", hours: 70, rate: 600, price: 590, directCost: 470 }
+        ];
+        showToast("1. példa (K, L, M termékek) betöltve");
+      }
+      calcMod4();
+    }
+
+    function addMod4Product() {
+      mod4Products.push({
+        name: `Új termék ${mod4Products.length + 1}`,
+        hours: 50,
+        rate: 1000,
+        price: 300,
+        directCost: 200
+      });
+      calcMod4();
+    }
+
+    function deleteMod4Product(idx) {
+      if (mod4Products.length <= 2) {
+        showToast("Az optimalizáláshoz legalább 2 termék szükséges!");
+        return;
+      }
+      mod4Products.splice(idx, 1);
+      calcMod4();
+    }
+
+    function updateMod4Prod(idx, field, val) {
+      if (field === "name") {
+        mod4Products[idx].name = val;
+      } else {
+        mod4Products[idx][field] = parseFloat(val) || 0;
+      }
+      calcMod4();
+    }
+
+    function calcMod4() {
+      const hourlyFc = getVal("m4_hourlyFc");
+
+      const enriched = mod4Products.map((p, idx) => {
+        const marginUnit = p.price - p.directCost;
+        const marginHourFt = marginUnit * p.rate;
+        const marginPeriodFt = marginHourFt * p.hours;
+        return { ...p, idx, marginUnit, marginHourFt, marginPeriodFt };
+      });
+
+      // Rangsorolás óránkénti fedezet szerint csökkenő sorrendben
+      const sortedByMargin = [...enriched].sort((a, b) => b.marginHourFt - a.marginHourFt);
+      const rankMap = {};
+      sortedByMargin.forEach((item, rIdx) => {
+        rankMap[item.idx] = rIdx + 1;
+      });
+
+      let totalHours = 0;
+      let totalMarginFt = 0;
+      enriched.forEach(e => {
+        totalHours += e.hours;
+        totalMarginFt += e.marginPeriodFt;
+      });
+
+      const tbody = document.getElementById("m4_prodBody");
+      tbody.innerHTML = enriched.map(e => {
+        const rank = rankMap[e.idx];
+        const isBest = rank === 1;
+        const isWorst = rank === enriched.length;
+        const rankBadge = isBest
+          ? `<span class="badge badge-opt">#1 TOP</span>`
+          : isWorst
+          ? `<span class="badge badge-crit">#${rank} STOP</span>`
+          : `<span class="badge badge-neutral">#${rank}</span>`;
+        return `
+          <tr>
+            <td>${rankBadge}</td>
+            <td><input type="text" value="${escapeHtml(e.name)}" style="width:120px;" oninput="updateMod4Prod(${e.idx}, 'name', this.value)" /></td>
+            <td class="num"><input type="number" value="${e.hours}" step="1" style="width:74px;" oninput="updateMod4Prod(${e.idx}, 'hours', this.value)" /></td>
+            <td class="num"><input type="number" value="${e.rate}" step="10" style="width:82px;" oninput="updateMod4Prod(${e.idx}, 'rate', this.value)" /></td>
+            <td class="num"><input type="number" value="${e.price}" step="1" style="width:82px;" oninput="updateMod4Prod(${e.idx}, 'price', this.value)" /></td>
+            <td class="num"><input type="number" value="${e.directCost}" step="1" style="width:82px;" oninput="updateMod4Prod(${e.idx}, 'directCost', this.value)" /></td>
+            <td class="num">${fmtNum(e.marginUnit, 0)} Ft</td>
+            <td class="num" style="font-weight:900; color:${isBest ? "var(--matrix-bright)" : isWorst ? "var(--crimson)" : "inherit"};">${fmtNum(e.marginHourFt, 0)} Ft/ó</td>
+            <td class="num">${fmtNum(e.marginPeriodFt / 1000, 2)} eFt</td>
+            <td class="no-print"><button type="button" class="btn btn-sm btn-danger" onclick="deleteMod4Product(${e.idx})">✕</button></td>
+          </tr>
+        `;
+      }).join("");
+
+      document.getElementById("m4_prodFoot").innerHTML = `
+        <tr>
+          <td colspan="2">ÖSSZESEN</td>
+          <td class="num">${fmtNum(totalHours, 1)} óra</td>
+          <td colspan="5"></td>
+          <td class="num">${fmtNum(totalMarginFt / 1000, 2)} eFt</td>
+          <td class="no-print"></td>
+        </tr>
+      `;
+
+      const totalFcFt = totalHours * hourlyFc;
+      const currentProfitFt = totalMarginFt - totalFcFt;
+
+      document.getElementById("m4_resTotalMargin").textContent = `${fmtNum(totalMarginFt / 1000, 2)} eFt`;
+      document.getElementById("m4_resTotalHours").textContent = `Összes gépóra: ${fmtNum(totalHours, 1)} óra`;
+      document.getElementById("m4_resTotalFc").textContent = `${fmtNum(totalFcFt / 1000, 2)} eFt`;
+      document.getElementById("m4_resFcNote").textContent = `${fmtNum(totalHours, 1)} óra × ${fmtNum(hourlyFc, 0)} Ft/óra`;
+      document.getElementById("m4_resCurrentProfit").textContent = `${fmtNum(currentProfitFt / 1000, 2)} eFt`;
+
+      if (sortedByMargin.length >= 2) {
+        const best = sortedByMargin[0];
+        const worst = sortedByMargin[sortedByMargin.length - 1];
+        const freedHours = worst.hours;
+        const newBestMarginFt = freedHours * best.marginHourFt;
+        const marginGainFt = newBestMarginFt - worst.marginPeriodFt;
+        const newTotalMarginFt = totalMarginFt + marginGainFt;
+        const newProfitFt = currentProfitFt + marginGainFt;
+
+        document.getElementById("m4_resNewProfit").textContent = `${fmtNum(newProfitFt / 1000, 2)} eFt`;
+        document.getElementById("m4_resProfitGain").textContent =
+          `Eredménynövekmény: +${fmtNum(marginGainFt / 1000, 2)} eFt`;
+
+        document.getElementById("m4_optSummary").innerHTML = `
+          <p style="margin-bottom:7px;">
+            <strong>1. LEÁLLÍTANDÓ TERMÉK:</strong>
+            <span class="badge badge-crit">${escapeHtml(worst.name)}</span> — legalacsonyabb óránkénti fedezet:
+            <strong>${fmtNum(worst.marginHourFt, 0)} Ft/óra</strong> (${fmtNum(freedHours, 1)} gépóra szabadul fel).
+          </p>
+          <p style="margin-bottom:7px;">
+            <strong>2. KAPACITÁS ÁTCSOPORTOSÍTÁSA:</strong>
+            A felszabaduló ${fmtNum(freedHours, 1)} óra átirányítása a legmagasabb hozamú termékre:
+            <span class="badge badge-opt">${escapeHtml(best.name)}</span> (<strong>${fmtNum(best.marginHourFt, 0)} Ft/óra</strong>).
+          </p>
+          <p>
+            <strong>3. PÉNZÜGYI HATÁS:</strong><br/>
+            • Új fedezet a felszabadult órákon: <strong>+${fmtNum(newBestMarginFt / 1000, 2)} eFt</strong><br/>
+            • Kieső eddigi fedezet (${escapeHtml(worst.name)}): <strong>−${fmtNum(worst.marginPeriodFt / 1000, 2)} eFt</strong><br/>
+            • Nettó eredményjavulás: <strong style="color:var(--cyan-accent);">+${fmtNum(marginGainFt / 1000, 2)} eFt</strong>
+          </p>
+        `;
+
+        document.getElementById("m4_liveFormula").innerHTML =
+          `Előtte üzemi eredmény = ${fmtNum(totalMarginFt / 1000, 2)} eFt − ${fmtNum(totalFcFt / 1000, 2)} eFt = <strong>${fmtNum(currentProfitFt / 1000, 2)} eFt</strong> | ` +
+          `Optimalizálás (${escapeHtml(worst.name)} → ${escapeHtml(best.name)}): +${fmtNum(freedHours, 1)} óra × (${fmtNum(best.marginHourFt, 0)} − ${fmtNum(worst.marginHourFt, 0)}) Ft/óra = ` +
+          `<span style="color:var(--matrix-bright);">+${fmtNum(marginGainFt / 1000, 2)} eFt → Új eredmény: ${fmtNum(newProfitFt / 1000, 2)} eFt</span>`;
+
+        renderMod4Chart(totalMarginFt / 1000, newTotalMarginFt / 1000, totalFcFt / 1000, currentProfitFt / 1000, newProfitFt / 1000);
+      }
+    }
+
+    function renderMod4Chart(oldMarginEft, newMarginEft, fcEft, oldProfEft, newProfEft) {
+      const container = document.getElementById("m4_chartContainer");
+      const maxVal = Math.max(oldMarginEft, newMarginEft, fcEft, Math.abs(oldProfEft), Math.abs(newProfEft), 100);
+      const groups = [
+        { title: "Fedezeti összeg (eFt)", before: oldMarginEft, after: newMarginEft },
+        { title: "Fix költségek (eFt)", before: fcEft, after: fcEft },
+        { title: "Üzemi eredmény (eFt)", before: oldProfEft, after: newProfEft }
+      ];
+
+      const W = 680, H = 250;
+      const baseY = 195, maxBarH = 140;
+
+      const cols = groups.map((g, idx) => {
+        const cx = 120 + idx * 200;
+        const h1 = Math.max(4, (Math.max(0, g.before) / maxVal) * maxBarH);
+        const h2 = Math.max(4, (Math.max(0, g.after) / maxVal) * maxBarH);
+        return `
+          <rect x="${cx - 46}" y="${baseY - h1}" width="40" height="${h1}" fill="#00ff41" fill-opacity="0.75"/>
+          <text x="${cx - 26}" y="${baseY - h1 - 6}" text-anchor="middle" fill="#00ff41" font-size="10" font-family="monospace">${fmtNum(g.before, 0)}</text>
+
+          <rect x="${cx + 6}" y="${baseY - h2}" width="40" height="${h2}" fill="#00f0ff" fill-opacity="0.85"/>
+          <text x="${cx + 26}" y="${baseY - h2 - 6}" text-anchor="middle" fill="#00f0ff" font-size="10" font-weight="bold" font-family="monospace">${fmtNum(g.after, 0)}</text>
+
+          <text x="${cx}" y="${baseY + 16}" text-anchor="middle" fill="#d8ffe0" font-size="11" font-family="monospace">${g.title}</text>
+        `;
+      }).join("");
+
+      container.innerHTML = `
+        <svg viewBox="0 0 ${W} ${H}">
+          <text x="20" y="18" fill="#00ff41" font-size="11" font-weight="bold" font-family="monospace">ELŐTTE VS. UTÁNA OPTIMALIZÁLÁSI ÖSSZEHASONLÍTÁS (eFt)</text>
+          <line x1="35" y1="${baseY}" x2="${W - 25}" y2="${baseY}" stroke="#008f11" stroke-width="1.5"/>
+          ${cols}
+          <text x="35" y="238" fill="#00ff41" font-size="10" font-family="monospace">■ Előtte (kiinduló összetétel)</text>
+          <text x="260" y="238" fill="#00f0ff" font-size="10" font-family="monospace">■ Utána (szűk keresztmetszet optimalizált)</text>
+        </svg>
+      `;
+    }
+
+    // ========================================================================
+    // MODUL 05: TERV-TÉNY ELTÉRÉSELEMZÉS (RUGALMAS KÖLTSÉGVETÉS)
+    // ========================================================================
+    function loadMod5Preset(key) {
+      if (key === "cc666_may") {
+        setVal("m5_ccName", "Költséghely 666");
+        setVal("m5_period", "Május hó (SOMEX)");
+        setVal("m5_planHours", 3780);
+        setVal("m5_actualHours", 3402);
+        mod5CostItems = [
+          { name: "1. Gyártás bérköltsége", varCost: 4400000, fixCost: 0, actualCost: 3920000 },
+          { name: "2. Kisegítő munkaerő", varCost: 620000, fixCost: 350000, actualCost: 890000 },
+          { name: "3. Segédanyagok költsége", varCost: 380000, fixCost: 400000, actualCost: 760000 },
+          { name: "4. Energia költség", varCost: 760000, fixCost: 180000, actualCost: 840000 },
+          { name: "5. Javítási és karbantartási ktg", varCost: 360000, fixCost: 320000, actualCost: 675000 },
+          { name: "6. Kalkulált értékcsökkenés", varCost: 0, fixCost: 900000, actualCost: 900000 },
+          { name: "7. Kalkulált bérleti díj", varCost: 0, fixCost: 350000, actualCost: 350000 }
+        ];
+        showToast("Költséghely 666 — Május / SOMEX (3.780 / 3.402 óra) betöltve");
+      } else if (key === "aug") {
+        setVal("m5_ccName", "Összesített üzemi budget");
+        setVal("m5_period", "Augusztus hó");
+        setVal("m5_planHours", 1840);
+        setVal("m5_actualHours", 1280);
+        mod5CostItems = [
+          { name: "1. Közvetlen bér- és járulékköltség", varCost: 2450000, fixCost: 450000, actualCost: 2210000 },
+          { name: "2. Üzemanyag és villamos energia", varCost: 920000, fixCost: 240000, actualCost: 915000 },
+          { name: "3. Karbantartás és szerszámkopás", varCost: 480000, fixCost: 360000, actualCost: 720000 },
+          { name: "4. Amortizáció és épületfenntartás", varCost: 0, fixCost: 1150000, actualCost: 1150000 }
+        ];
+        showToast("Augusztusi összesített budget (1.840 / 1.280 óra) betöltve");
+      } else if (key === "mar") {
+        setVal("m5_ccName", "Összesített üzemi budget");
+        setVal("m5_period", "Március hó");
+        setVal("m5_planHours", 1440);
+        setVal("m5_actualHours", 936);
+        mod5CostItems = [
+          { name: "1. Gyártási bérköltség", varCost: 1980000, fixCost: 320000, actualCost: 1640000 },
+          { name: "2. Segéd- és üzemanyagok", varCost: 640000, fixCost: 180000, actualCost: 615000 },
+          { name: "3. Gépjavítás és műszaki felügyelet", varCost: 320000, fixCost: 290000, actualCost: 530000 },
+          { name: "4. Állandó rezsi és értékcsökkenés", varCost: 0, fixCost: 950000, actualCost: 950000 }
+        ];
+        showToast("Márciusi összesített budget (1.440 / 936 óra) betöltve");
+      } else {
+        setVal("m5_ccName", "Költséghely 666");
+        setVal("m5_period", "Június hó");
+        setVal("m5_planHours", 2900);
+        setVal("m5_actualHours", 2755);
+        mod5CostItems = [
+          { name: "1. Gyártás bérköltsége", varCost: 3500000, fixCost: 0, actualCost: 2800000 },
+          { name: "2. Kisegítő munkaerő", varCost: 500000, fixCost: 300000, actualCost: 750000 },
+          { name: "3. Segédanyagok költsége", varCost: 300000, fixCost: 350000, actualCost: 675000 },
+          { name: "4. Energia költség", varCost: 600000, fixCost: 150000, actualCost: 660000 },
+          { name: "5. Javítási költségek", varCost: 300000, fixCost: 300000, actualCost: 470000 },
+          { name: "6. Kalkulált értékcsökkenés", varCost: 0, fixCost: 800000, actualCost: 800000 },
+          { name: "7. Kalkulált bér díj", varCost: 0, fixCost: 300000, actualCost: 300000 }
+        ];
+        showToast("Költséghely 666 — Június (2.900 / 2.755 óra) betöltve");
+      }
+      calcMod5();
+    }
+
+    function addMod5CostItem() {
+      mod5CostItems.push({
+        name: `${mod5CostItems.length + 1}. Új költségnem`,
+        varCost: 200000,
+        fixCost: 100000,
+        actualCost: 285000
+      });
+      calcMod5();
+    }
+
+    function deleteMod5CostItem(idx) {
+      if (mod5CostItems.length <= 1) {
+        showToast("Legalább 1 költségnemnek maradnia kell!");
+        return;
+      }
+      mod5CostItems.splice(idx, 1);
+      calcMod5();
+    }
+
+    function updateMod5Item(idx, field, val) {
+      if (field === "name") {
+        mod5CostItems[idx].name = val;
+      } else {
+        mod5CostItems[idx][field] = parseFloat(val) || 0;
+      }
+      calcMod5();
+    }
+
+    function calcMod5() {
+      const planHours = getVal("m5_planHours");
+      const actualHours = getVal("m5_actualHours");
+      const utilRatio = planHours > 0 ? actualHours / planHours : 0;
+      const utilPct = utilRatio * 100;
+
+      let planVarSum = 0;
+      let planFixSum = 0;
+      let planTotSum = 0;
+      let allowedSum = 0;
+      let actualSum = 0;
+
+      const chartData = [];
+
+      const tbody = document.getElementById("m5_ccBody");
+      tbody.innerHTML = mod5CostItems.map((item, idx) => {
+        const planTot = item.varCost + item.fixCost;
+        const allowed = item.varCost * utilRatio + item.fixCost;
+        const usageDiff = allowed - item.actualCost;
+
+        planVarSum += item.varCost;
+        planFixSum += item.fixCost;
+        planTotSum += planTot;
+        allowedSum += allowed;
+        actualSum += item.actualCost;
+
+        chartData.push({
+          name: item.name,
+          plan: planTot,
+          allowed: allowed,
+          actual: item.actualCost
+        });
+
+        const diffColor = usageDiff >= 0 ? "var(--matrix-bright)" : "var(--crimson)";
+        return `
+          <tr>
+            <td><input type="text" value="${escapeHtml(item.name)}" style="width:185px;" oninput="updateMod5Item(${idx}, 'name', this.value)" /></td>
+            <td class="num"><input type="number" value="${item.varCost}" step="1000" style="width:105px;" oninput="updateMod5Item(${idx}, 'varCost', this.value)" /></td>
+            <td class="num"><input type="number" value="${item.fixCost}" step="1000" style="width:105px;" oninput="updateMod5Item(${idx}, 'fixCost', this.value)" /></td>
+            <td class="num">${fmtNum(planTot, 0)}</td>
+            <td class="num" style="color:var(--cyan-accent);">${fmtNum(allowed, 0)}</td>
+            <td class="num"><input type="number" value="${item.actualCost}" step="1000" style="width:105px;" oninput="updateMod5Item(${idx}, 'actualCost', this.value)" /></td>
+            <td class="num" style="font-weight:900; color:${diffColor};">${usageDiff >= 0 ? "+" : ""}${fmtNum(usageDiff, 0)}</td>
+            <td class="no-print"><button type="button" class="btn btn-sm btn-danger" onclick="deleteMod5CostItem(${idx})">✕</button></td>
+          </tr>
+        `;
+      }).join("");
+
+      const usageVariance = allowedSum - actualSum; // Kontrolling előjel (+ = megtakarítás)
+      const accountingUsageVar = actualSum - allowedSum; // Számviteli előjel (- = megtakarítás)
+      const volumeVariance = planFixSum - planFixSum * utilRatio; // Leterheltségi eltérés
+      const adjustedPlanCost = planHours > 0 ? (planTotSum / planHours) * actualHours : 0;
+      const totalVariance = adjustedPlanCost - actualSum;
+
+      document.getElementById("m5_ccFoot").innerHTML = `
+        <tr>
+          <td>ÖSSZESEN</td>
+          <td class="num">${fmtNum(planVarSum, 0)}</td>
+          <td class="num">${fmtNum(planFixSum, 0)}</td>
+          <td class="num">${fmtNum(planTotSum, 0)}</td>
+          <td class="num">${fmtNum(allowedSum, 0)}</td>
+          <td class="num">${fmtNum(actualSum, 0)}</td>
+          <td class="num">${usageVariance >= 0 ? "+" : ""}${fmtNum(usageVariance, 0)}</td>
+          <td class="no-print"></td>
+        </tr>
+      `;
+
+      document.getElementById("m5_resUtilPct").textContent = fmtPct(utilPct, 2);
+      document.getElementById("m5_resHoursNote").textContent =
+        `${fmtNum(actualHours, 0)} / ${fmtNum(planHours, 0)} gépóra`;
+
+      document.getElementById("m5_resAllowedCost").textContent = fmtCur(allowedSum, 0);
+      document.getElementById("m5_resAdjPlanNote").textContent =
+        `Korrigált tervezett ktg: ${fmtCur(adjustedPlanCost, 0)}`;
+
+      const uEl = document.getElementById("m5_resUsageVar");
+      uEl.textContent = `${usageVariance >= 0 ? "+" : ""}${fmtCur(usageVariance, 0)}`;
+      uEl.style.color = usageVariance >= 0 ? "var(--matrix-bright)" : "var(--crimson)";
+      document.getElementById("m5_resUsageBadge").innerHTML =
+        (usageVariance >= 0
+          ? `<span class="badge badge-opt">MEGTAKARÍTÁS</span> `
+          : `<span class="badge badge-crit">TÚLLÉPÉS</span> `) +
+        `(Számviteli előjel: ${accountingUsageVar >= 0 ? "+" : ""}${fmtNum(accountingUsageVar, 0)})`;
+
+      document.getElementById("m5_resVolumeVar").textContent = fmtCur(volumeVariance, 0);
+      document.getElementById("m5_resVolumeNote").textContent =
+        volumeVariance > 0 ? "Kihasználatlan kapacitás fix ktg" : "Túlterheltség miatti fix ktg fedezet";
+
+      const tEl = document.getElementById("m5_resTotalVar");
+      tEl.textContent = `${totalVariance >= 0 ? "+" : ""}${fmtCur(totalVariance, 0)}`;
+      tEl.style.color = totalVariance >= 0 ? "var(--matrix-bright)" : "var(--crimson)";
+      document.getElementById("m5_resTotalNote").textContent = `Felhasználáskülönbözet − Leterheltségi eltérés`;
+
+      document.getElementById("m5_liveFormula").innerHTML =
+        `Leterheltség = (${fmtNum(actualHours, 0)} / ${fmtNum(planHours, 0)}) × 100 = <strong>${fmtNum(utilPct, 2)}%</strong> | ` +
+        `Előirányzott ktg = (${fmtNum(planVarSum, 0)} × ${fmtNum(utilPct, 2)}%) + ${fmtNum(planFixSum, 0)} = <strong>${fmtNum(allowedSum, 0)}</strong><br/>` +
+        `Felhasználáskülönbözet (Előir. − Tény) = <span style="color:var(--matrix-bright);">${usageVariance >= 0 ? "+" : ""}${fmtNum(usageVariance, 0)}</span> ` +
+        `(Számviteli: ${accountingUsageVar >= 0 ? "+" : ""}${fmtNum(accountingUsageVar, 0)}) | ` +
+        `Leterheltségi eltérés = <strong>${fmtNum(volumeVariance, 0)}</strong> | Teljes eltérés = <strong>${totalVariance >= 0 ? "+" : ""}${fmtNum(totalVariance, 0)}</strong>`;
+
+      renderMod5Chart(chartData);
+    }
+
+    function renderMod5Chart(items) {
+      const container = document.getElementById("m5_chartContainer");
+      const maxVal = Math.max(...items.flatMap(i => [i.plan, i.allowed, i.actual]), 100);
+      const rowH = 38;
+      const H = 45 + items.length * rowH;
+      const W = 740;
+      const startX = 210;
+      const maxBarW = 430;
+
+      const rows = items.map((it, idx) => {
+        const y = 32 + idx * rowH;
+        const wPlan = Math.max(2, (it.plan / maxVal) * maxBarW);
+        const wAllowed = Math.max(2, (it.allowed / maxVal) * maxBarW);
+        const wActual = Math.max(2, (it.actual / maxVal) * maxBarW);
+        const shortName = it.name.length > 26 ? it.name.slice(0, 25) + "…" : it.name;
+        return `
+          <text x="12" y="${y + 16}" fill="#d8ffe0" font-size="11" font-family="monospace">${escapeHtml(shortName)}</text>
+          <rect x="${startX}" y="${y}" width="${wPlan}" height="7" fill="#008f11"/>
+          <rect x="${startX}" y="${y + 9}" width="${wAllowed}" height="7" fill="#00f0ff"/>
+          <rect x="${startX}" y="${y + 18}" width="${wActual}" height="7" fill="#ffb000"/>
+          <text x="${startX + Math.max(wPlan, wAllowed, wActual) + 8}" y="${y + 16}" fill="#bdf7c9" font-size="10" font-family="monospace">Tény: ${fmtNum(it.actual, 0)}</text>
+        `;
+      }).join("");
+
+      container.innerHTML = `
+        <svg viewBox="0 0 ${W} ${H}">
+          <text x="12" y="18" fill="#00ff41" font-size="11" font-weight="bold" font-family="monospace">KÖLTSÉGNEMEK ÖSSZEHASONLÍTÁSA (■ Tervezett  ■ Előirányzott  ■ Tényleges)</text>
+          ${rows}
+        </svg>
+      `;
+    }
+
+    // ========================================================================
+    // MODUL 06: PÉNZÜGYI MUTATÓK RENDSZERE I–II–III (MIND A 19 MUTATÓ)
+    // ========================================================================
+    function loadMod6Preset(type) {
+      if (type === "somex") {
+        setVal("m6_fixedAssets", 450000);
+        setVal("m6_currentAssets", 350000);
+        setVal("m6_inventories", 120000);
+        setVal("m6_receivables", 180000);
+        setVal("m6_cash", 50000);
+        setVal("m6_workingCapital", 170000);
+        setVal("m6_totalAssets", 800000);
+        setVal("m6_equity", 480000);
+        setVal("m6_shareCapital", 200000);
+        setVal("m6_provisions", 18000);
+        setVal("m6_longTermLiab", 122000);
+        setVal("m6_shortTermLiab", 180000);
+        setVal("m6_debtStock", 160000);
+        setVal("m6_debtServiceDue", 60000);
+        setVal("m6_netSales", 1200000);
+        setVal("m6_otherIncome", 30000);
+        setVal("m6_finIncome", 15000);
+        setVal("m6_ebit", 145000);
+        setVal("m6_ordinaryProfit", 138000);
+        setVal("m6_ebt", 135000);
+        setVal("m6_netProfit", 115000);
+        setVal("m6_retainedProfit", 115000);
+        setVal("m6_depreciation", 45000);
+        showToast("SOMEX Ipari Kft. (800M Ft mérleg) adatai betöltve");
+      } else if (type === "balanced") {
+        setVal("m6_fixedAssets", 480000);
+        setVal("m6_currentAssets", 320000);
+        setVal("m6_inventories", 110000);
+        setVal("m6_receivables", 135000);
+        setVal("m6_cash", 75000);
+        setVal("m6_workingCapital", 140000);
+        setVal("m6_totalAssets", 800000);
+        setVal("m6_equity", 440000);
+        setVal("m6_shareCapital", 250000);
+        setVal("m6_provisions", 12000);
+        setVal("m6_longTermLiab", 168000);
+        setVal("m6_shortTermLiab", 180000);
+        setVal("m6_debtStock", 210000);
+        setVal("m6_debtServiceDue", 42000);
+        setVal("m6_netSales", 950000);
+        setVal("m6_otherIncome", 25000);
+        setVal("m6_finIncome", 15000);
+        setVal("m6_ebit", 92000);
+        setVal("m6_ordinaryProfit", 84000);
+        setVal("m6_ebt", 84000);
+        setVal("m6_netProfit", 75600);
+        setVal("m6_retainedProfit", 55000);
+        setVal("m6_depreciation", 38000);
+        showToast("Kiegyensúlyozott termelő vállalat adatai betöltve");
+      } else {
+        setVal("m6_fixedAssets", 620000);
+        setVal("m6_currentAssets", 380000);
+        setVal("m6_inventories", 185000);
+        setVal("m6_receivables", 145000);
+        setVal("m6_cash", 50000);
+        setVal("m6_workingCapital", 70000);
+        setVal("m6_totalAssets", 1000000);
+        setVal("m6_equity", 360000);
+        setVal("m6_shareCapital", 200000);
+        setVal("m6_provisions", 28000);
+        setVal("m6_longTermLiab", 302000);
+        setVal("m6_shortTermLiab", 310000);
+        setVal("m6_debtStock", 420000);
+        setVal("m6_debtServiceDue", 95000);
+        setVal("m6_netSales", 1320000);
+        setVal("m6_otherIncome", 30000);
+        setVal("m6_finIncome", 10000);
+        setVal("m6_ebit", 118000);
+        setVal("m6_ordinaryProfit", 94000);
+        setVal("m6_ebt", 94000);
+        setVal("m6_netProfit", 84600);
+        setVal("m6_retainedProfit", 68000);
+        setVal("m6_depreciation", 52000);
+        showToast("Növekedési fázisban lévő KKV adatai betöltve");
+      }
+      calcMod6();
+    }
+
+    function clearMod6() {
+      [
+        "m6_fixedAssets", "m6_currentAssets", "m6_inventories", "m6_receivables", "m6_cash",
+        "m6_workingCapital", "m6_totalAssets", "m6_equity", "m6_shareCapital",
+        "m6_provisions", "m6_longTermLiab", "m6_shortTermLiab", "m6_debtStock",
+        "m6_debtServiceDue", "m6_netSales", "m6_otherIncome", "m6_finIncome",
+        "m6_ebit", "m6_ordinaryProfit", "m6_ebt", "m6_netProfit", "m6_retainedProfit", "m6_depreciation"
+      ].forEach(id => setVal(id, 0));
+      calcMod6();
+      showToast("Mérleg és eredménykimutatás mezők nullázva");
+    }
+
+    function filterMod6Cards(filter) {
+      document.querySelectorAll(".filter-btn").forEach(btn => {
+        btn.classList.toggle("active", btn.dataset.filter === filter);
+      });
+      document.getElementById("m6_panel_g1").style.display = (filter === "all" || filter === "g1") ? "block" : "none";
+      document.getElementById("m6_panel_g2").style.display = (filter === "all" || filter === "g2") ? "block" : "none";
+      document.getElementById("m6_panel_g3").style.display = (filter === "all" || filter === "g3") ? "block" : "none";
+    }
+
+    function makeStatus(val, optCond, warnCond, maxScale = 100) {
+      if (val === null || !isFinite(val)) {
+        return { badge: `<span class="badge badge-neutral">N/A</span>`, cls: "", pct: 0 };
+      }
+      const clampedPct = Math.max(0, Math.min(100, (val / maxScale) * 100));
+      if (optCond(val)) {
+        return { badge: `<span class="badge badge-opt">OPTIMÁLIS</span>`, cls: "", pct: clampedPct };
+      }
+      if (warnCond(val)) {
+        return { badge: `<span class="badge badge-warn">FIGYELEM</span>`, cls: "warn", pct: clampedPct };
+      }
+      return { badge: `<span class="badge badge-crit">KRITIKUS</span>`, cls: "crit", pct: clampedPct };
+    }
+
+    function calcMod6() {
+      const fixedAssets = getVal("m6_fixedAssets");
+      const currentAssets = getVal("m6_currentAssets");
+      const inventories = getVal("m6_inventories");
+      const receivables = getVal("m6_receivables");
+      const cash = getVal("m6_cash");
+      const workingCapital = getVal("m6_workingCapital");
+      const totalAssets = getVal("m6_totalAssets");
+
+      const equity = getVal("m6_equity");
+      const shareCapital = getVal("m6_shareCapital");
+      const provisions = getVal("m6_provisions");
+      const longTermLiab = getVal("m6_longTermLiab");
+      const shortTermLiab = getVal("m6_shortTermLiab");
+      const totalLiab = longTermLiab + shortTermLiab;
+      const debtStock = getVal("m6_debtStock");
+      const debtServiceDue = getVal("m6_debtServiceDue");
+
+      const netSales = getVal("m6_netSales");
+      const otherIncome = getVal("m6_otherIncome");
+      const finIncome = getVal("m6_finIncome");
+      const ebit = getVal("m6_ebit");
+      const ordinaryProfit = getVal("m6_ordinaryProfit");
+      const ebt = getVal("m6_ebt");
+      const netProfit = getVal("m6_netProfit");
+      const retainedProfit = getVal("m6_retainedProfit");
+      const depreciation = getVal("m6_depreciation");
+
+      // Valós idejű mérlegegyezőség-ellenőrzés
+      const calcAssets = fixedAssets + currentAssets;
+      const calcSources = equity + provisions + longTermLiab + shortTermLiab;
+      const diffAssets = totalAssets - calcAssets;
+      const diffSources = totalAssets - calcSources;
+      const isBalanced = Math.abs(diffAssets) < 0.01 && Math.abs(diffSources) < 0.01;
+      document.getElementById("m6_balanceCheckText").innerHTML = isBalanced
+        ? `<span style="color:var(--matrix-bright);">[OK] MÉRLEGEGYEZŐSÉG RENDBEN:</span> Eszközök (${fmtNum(calcAssets, 0)}) = Források (${fmtNum(calcSources, 0)}) = Mérlegfőösszeg (${fmtNum(totalAssets, 0)} ${currentCurrency})`
+        : `<span style="color:var(--amber);">[ELTÉRÉS ÉSZLELVE]:</span> Eszközök összege = ${fmtNum(calcAssets, 0)} (eltérés: ${fmtNum(diffAssets, 0)}) | Források összege = ${fmtNum(calcSources, 0)} (eltérés: ${fmtNum(diffSources, 0)}) vs. Mérlegfőösszeg: ${fmtNum(totalAssets, 0)} ${currentCurrency}`;
+
+      // I. Vagyoni helyzet (9 mutató)
+      const g1 = [
+        {
+          n: "1", name: "Tőkeerősség",
+          formula: "(Saját tőke / Összes forrás) × 100",
+          sub: `(${fmtNum(equity, 0)} / ${fmtNum(totalAssets, 0)}) × 100`,
+          desc: "A vállalat pénzügyi függetlenségét és saját tőke ellátottságát méri (50% felett erős tőkeszerkezet).",
+          val: safeDiv(equity * 100, totalAssets), isPct: true,
+          st: v => makeStatus(v, x => x >= 50, x => x >= 30, 100)
+        },
+        {
+          n: "2", name: "Saját tőke növekedése",
+          formula: "(Mérleg szerinti eredmény / Saját tőke) × 100",
+          sub: `(${fmtNum(retainedProfit, 0)} / ${fmtNum(equity, 0)}) × 100`,
+          desc: "A tárgyévben visszaforgatott nyereség saját tőkét gyarapító ütemét mutatja.",
+          val: safeDiv(retainedProfit * 100, equity), isPct: true,
+          st: v => makeStatus(v, x => x >= 5, x => x > 0, 25)
+        },
+        {
+          n: "3", name: "Tőkegyarapodás",
+          formula: "(Mérleg szerinti eredmény / Jegyzett tőke) × 100",
+          sub: `(${fmtNum(retainedProfit, 0)} / ${fmtNum(shareCapital, 0)}) × 100`,
+          desc: "A jegyzett tőkére vetített belső vagyongyarapodás mértéke.",
+          val: safeDiv(retainedProfit * 100, shareCapital), isPct: true,
+          st: v => makeStatus(v, x => x >= 10, x => x > 0, 40)
+        },
+        {
+          n: "4", name: "Saját tőke / jegyzett tőke",
+          formula: "(Saját tőke / Jegyzett tőke) × 100",
+          sub: `(${fmtNum(equity, 0)} / ${fmtNum(shareCapital, 0)}) × 100`,
+          desc: "100% feletti értéke jelzi, hogy a vállalkozás a működése során tartalékokat halmozott fel.",
+          val: safeDiv(equity * 100, shareCapital), isPct: true,
+          st: v => makeStatus(v, x => x >= 120, x => x >= 100, 200)
+        },
+        {
+          n: "5", name: "Kötelezettségek aránya",
+          formula: "(Kötelezettségek / Összes forrás) × 100",
+          sub: `(${fmtNum(totalLiab, 0)} / ${fmtNum(totalAssets, 0)}) × 100`,
+          desc: "Az idegen tőke részaránya a finanszírozásban; 50% alatt mérsékelt eladósodottságot jelez.",
+          val: safeDiv(totalLiab * 100, totalAssets), isPct: true,
+          st: v => makeStatus(v, x => x <= 50, x => x <= 70, 100)
+        },
+        {
+          n: "6", name: "Céltartalékok aránya",
+          formula: "(Céltartalék várható veszteségre / Követelések vevő) × 100",
+          sub: `(${fmtNum(provisions, 0)} / ${fmtNum(receivables, 0)}) × 100`,
+          desc: "A kétes vevőkövetelésekre és várható veszteségekre képzett fedezeti tartalék aránya.",
+          val: safeDiv(provisions * 100, receivables), isPct: true,
+          st: v => makeStatus(v, x => x <= 10, x => x <= 25, 50)
+        },
+        {
+          n: "7", name: "Befektetett eszközök fedezete I.",
+          formula: "(Saját tőke / Befektetett eszközök) × 100",
+          sub: `(${fmtNum(equity, 0)} / ${fmtNum(fixedAssets, 0)}) × 100`,
+          desc: "Megmutatja, hogy a tartósan lekötött eszközök hány százalékát finanszírozza saját tőke.",
+          val: safeDiv(equity * 100, fixedAssets), isPct: true,
+          st: v => makeStatus(v, x => x >= 90, x => x >= 60, 120)
+        },
+        {
+          n: "8", name: "Befektetett eszközök fedezete II.",
+          formula: "((Saját tőke + Hosszú lejáratú köt.) / Befektetett eszközök) × 100",
+          sub: `((${fmtNum(equity, 0)} + ${fmtNum(longTermLiab, 0)}) / ${fmtNum(fixedAssets, 0)}) × 100`,
+          desc: "Finanszírozási aranyszabály: 100% felett a tartós eszközöket teljes egészében tartós forrás fedezi.",
+          val: safeDiv((equity + longTermLiab) * 100, fixedAssets), isPct: true,
+          st: v => makeStatus(v, x => x >= 100, x => x >= 85, 140)
+        },
+        {
+          n: "9", name: "Forgótőke arány",
+          formula: "(Forgótőke / Saját tőke) × 100",
+          sub: `(${fmtNum(workingCapital, 0)} / ${fmtNum(equity, 0)}) × 100`,
+          desc: "A saját tőke forgóeszközöket finanszírozó szabad hányadát méri.",
+          val: safeDiv(workingCapital * 100, equity), isPct: true,
+          st: v => makeStatus(v, x => x >= 20, x => x > 0, 60)
+        }
+      ];
+
+      // II. Likviditási helyzet (4 mutató)
+      const g2 = [
+        {
+          n: "1", name: "Likviditási mutató",
+          formula: "Forgóeszközök / Rövid lejáratú kötelezettségek",
+          sub: `${fmtNum(currentAssets, 0)} / ${fmtNum(shortTermLiab, 0)}`,
+          desc: "A rövid lejáratú tartozások forgóeszközökkel való fedezettsége (1,5 felett biztonságos).",
+          val: safeDiv(currentAssets, shortTermLiab), isPct: false,
+          st: v => makeStatus(v, x => x >= 1.5, x => x >= 1.1, 2.5)
+        },
+        {
+          n: "2", name: "Likviditási gyors ráta",
+          formula: "(Forgóeszközök − Készletek) / Rövid lejáratú kötelezettségek",
+          sub: `(${fmtNum(currentAssets, 0)} − ${fmtNum(inventories, 0)}) / ${fmtNum(shortTermLiab, 0)}`,
+          desc: "A nehezebben pénzzé tehető készletek levonása utáni azonnali fizetőképesség (≥ 1,0 elvárt).",
+          val: safeDiv(currentAssets - inventories, shortTermLiab), isPct: false,
+          st: v => makeStatus(v, x => x >= 1.0, x => x >= 0.7, 1.8)
+        },
+        {
+          n: "3", name: "Adósságállomány aránya",
+          formula: "(Adósságállomány / (Adósságállomány + Saját tőke)) × 100",
+          sub: `(${fmtNum(debtStock, 0)} / (${fmtNum(debtStock, 0)} + ${fmtNum(equity, 0)})) × 100`,
+          desc: "A kamatozó hitelállomány aránya a teljes tartós tőkén belül.",
+          val: safeDiv(debtStock * 100, debtStock + equity), isPct: true,
+          st: v => makeStatus(v, x => x <= 40, x => x <= 60, 100)
+        },
+        {
+          n: "4", name: "Adósságszolgálati fedezet mutatója",
+          formula: "(Mérleg szerinti eredmény + ÉCS) / Esedékes törlesztőrészlet",
+          sub: `(${fmtNum(retainedProfit, 0)} + ${fmtNum(depreciation, 0)}) / ${fmtNum(debtServiceDue, 0)}`,
+          desc: "A megtermelt belső cash-flow hányszorosan fedezi az esedékes hiteltörlesztést (≥ 1,5 optimális).",
+          val: safeDiv(retainedProfit + depreciation, debtServiceDue), isPct: false,
+          st: v => makeStatus(v, x => x >= 1.5, x => x >= 1.0, 3.0)
+        }
+      ];
+
+      // III. Jövedelmezőség (6 mutató)
+      const g3 = [
+        {
+          n: "1", name: "Árbevétel arányos üzleti eredmény",
+          formula: "(Üzemi eredmény / (Nettó árbevétel + Egyéb bevételek)) × 100",
+          sub: `(${fmtNum(ebit, 0)} / (${fmtNum(netSales, 0)} + ${fmtNum(otherIncome, 0)})) × 100`,
+          desc: "Az alaptevékenység operatív jövedelmezősége az üzemi bevételek arányában.",
+          val: safeDiv(ebit * 100, netSales + otherIncome), isPct: true,
+          st: v => makeStatus(v, x => x >= 8, x => x > 0, 20)
+        },
+        {
+          n: "2", name: "Árbevétel arányos szokásos vállalkozási eredmény",
+          formula: "(Szokásos váll. er. / (Nettó árbev. + Egyéb + Pénzügyi bev.)) × 100",
+          sub: `(${fmtNum(ordinaryProfit, 0)} / (${fmtNum(netSales, 0)} + ${fmtNum(otherIncome, 0)} + ${fmtNum(finIncome, 0)})) × 100`,
+          desc: "A pénzügyi műveletek eredményével korrigált árbevétel-arányos nyereségesség.",
+          val: safeDiv(ordinaryProfit * 100, netSales + otherIncome + finIncome), isPct: true,
+          st: v => makeStatus(v, x => x >= 7, x => x > 0, 20)
+        },
+        {
+          n: "3", name: "Tőkearányos üzleti eredmény",
+          formula: "(Üzemi (üzleti) tevékenység eredménye / Saját tőke) × 100",
+          sub: `(${fmtNum(ebit, 0)} / ${fmtNum(equity, 0)}) × 100`,
+          desc: "A saját tőke üzemi tevékenységből származó hozama (adózás és kamatok előtt).",
+          val: safeDiv(ebit * 100, equity), isPct: true,
+          st: v => makeStatus(v, x => x >= 15, x => x > 0, 35)
+        },
+        {
+          n: "4", name: "ROE — Tőkearányos adózott eredmény",
+          formula: "(Adózott eredmény / Saját tőke) × 100",
+          sub: `(${fmtNum(netProfit, 0)} / ${fmtNum(equity, 0)}) × 100`,
+          desc: "A tulajdonosok által befektetett saját tőke nettó megtérülési rátája (Return on Equity).",
+          val: safeDiv(netProfit * 100, equity), isPct: true,
+          st: v => makeStatus(v, x => x >= 12, x => x > 0, 30)
+        },
+        {
+          n: "5", name: "ROA — Eszközarányos adózás előtti eredmény",
+          formula: "(Adózás előtti eredmény / Eszközök összesen) × 100",
+          sub: `(${fmtNum(ebt, 0)} / ${fmtNum(totalAssets, 0)}) × 100`,
+          desc: "A vállalat teljes eszközállományának jövedelemtermelő képessége (Return on Assets).",
+          val: safeDiv(ebt * 100, totalAssets), isPct: true,
+          st: v => makeStatus(v, x => x >= 8, x => x > 0, 20)
+        },
+        {
+          n: "6", name: "ROI — Beruházásarányos adózott eredmény",
+          formula: "(Adózott eredmény / Eszközök összesen) × 100",
+          sub: `(${fmtNum(netProfit, 0)} / ${fmtNum(totalAssets, 0)}) × 100`,
+          desc: "A befektetett teljes vagyon nettó adózott hozama (Return on Investment).",
+          val: safeDiv(netProfit * 100, totalAssets), isPct: true,
+          st: v => makeStatus(v, x => x >= 7, x => x > 0, 20)
+        }
+      ];
+
+      mod6ExportSnapshot = [];
+      const renderGroup = (items, targetId, groupTitle) => {
+        document.getElementById(targetId).innerHTML = items.map(item => {
+          const stObj = item.st(item.val);
+          const dispVal = item.isPct ? fmtPct(item.val, 2) : fmtNum(item.val, 2);
+          mod6ExportSnapshot.push({
+            group: groupTitle,
+            name: `${item.n}. ${item.name}`,
+            formula: item.formula,
+            value: dispVal
+          });
+          return `
+            <div class="ratio-card">
+              <div class="ratio-card-top">
+                <div>
+                  <div class="ratio-card-name">${item.n}. ${item.name}</div>
+                  <div class="ratio-card-val">${dispVal}</div>
+                </div>
+                ${stObj.badge}
+              </div>
+              <div class="bar-track"><div class="bar-fill ${stObj.cls}" style="width:${stObj.pct}%;"></div></div>
+              <div class="ratio-card-formula"><strong>Képlet:</strong> ${item.formula}</div>
+              <div class="ratio-card-live"><strong>Behelyettesítés:</strong> ${item.sub} = ${dispVal}</div>
+              <div class="ratio-card-desc">${item.desc}</div>
+            </div>
+          `;
+        }).join("");
+      };
+
+      renderGroup(g1, "m6_group1Body", "I. Vagyoni helyzet");
+      renderGroup(g2, "m6_group2Body", "II. Likviditási helyzet");
+      renderGroup(g3, "m6_group3Body", "III. Jövedelmezőség");
+
+      renderMod6Chart([
+        { label: "Tőkeerősség (%)", val: g1[0].val || 0, color: "#00ff41" },
+        { label: "Bef. eszk. fedezete II. (%)", val: g1[7].val || 0, color: "#00f0ff" },
+        { label: "Likviditási mutató (×100)", val: (g2[0].val || 0) * 100, color: "#ffb000" },
+        { label: "ROE — Saját tőke ar. er. (%)", val: g3[3].val || 0, color: "#00ff41" },
+        { label: "ROA — Eszközarányos er. (%)", val: g3[4].val || 0, color: "#00f0ff" },
+        { label: "ROI — Beruházásarányos er. (%)", val: g3[5].val || 0, color: "#ffb000" }
+      ]);
+    }
+
+    function renderMod6Chart(barsData) {
+      const container = document.getElementById("m6_chartContainer");
+      const maxV = Math.max(...barsData.map(b => Math.abs(b.val)), 100);
+      const W = 740, H = 225;
+      const startX = 235, maxW = 410;
+
+      const rows = barsData.map((b, i) => {
+        const y = 30 + i * 30;
+        const w = Math.max(2, (Math.max(0, b.val) / maxV) * maxW);
+        return `
+          <text x="14" y="${y + 13}" fill="#d8ffe0" font-size="11" font-family="monospace">${b.label}</text>
+          <rect x="${startX}" y="${y}" width="${w}" height="16" fill="${b.color}" fill-opacity="0.82"/>
+          <text x="${startX + w + 8}" y="${y + 13}" fill="${b.color}" font-size="11" font-weight="bold" font-family="monospace">${fmtNum(b.val, 2)}</text>
+        `;
+      }).join("");
+
+      container.innerHTML = `
+        <svg viewBox="0 0 ${W} ${H}">
+          <text x="14" y="18" fill="#00ff41" font-size="11" font-weight="bold" font-family="monospace">KIEMELT PÉNZÜGYI MUTATÓK ÖSSZESÍTETT ÁTTEKINTÉSE</text>
+          ${rows}
+        </svg>
+      `;
+    }
+
+    // ========================================================================
+    // PROFILE MANAGER (localStorage) & JSON EXPORT / IMPORT
+    // ========================================================================
+    function collectState() {
+      const inputs = {};
+      document.querySelectorAll("input[id], select[id]").forEach(el => {
+        if (el.id !== "profileSelect" && el.id !== "jsonFileInput") {
+          inputs[el.id] = el.value;
+        }
+      });
+      return {
+        companyName: document.getElementById("companyName").value,
+        currency: currentCurrency,
+        mod3Mode,
+        inputs,
+        mod2Operations,
+        mod4Products,
+        mod5CostItems
+      };
+    }
+
+    function applyState(state) {
+      if (!state || typeof state !== "object") return;
+      if (state.companyName) setVal("companyName", state.companyName);
+      if (state.currency) {
+        currentCurrency = state.currency;
+        setVal("currencySelect", state.currency);
+      }
+      if (state.inputs) {
+        Object.entries(state.inputs).forEach(([id, val]) => {
+          if (id !== "profileSelect") setVal(id, val);
+        });
+      }
+      if (Array.isArray(state.mod2Operations)) {
+        mod2Operations = state.mod2Operations.map(o => ({ ...o }));
+        renderMod2Ops();
+      }
+      if (Array.isArray(state.mod4Products)) {
+        mod4Products = state.mod4Products.map(p => ({ ...p }));
+      }
+      if (Array.isArray(state.mod5CostItems)) {
+        mod5CostItems = state.mod5CostItems.map(c => ({ ...c }));
+      }
+      if (state.mod3Mode) {
+        setMod3Mode(state.mod3Mode);
+      }
+      updateHeaderSubtitle();
+      updateCurrency();
+      recalculateAll();
+    }
+
+    function getProfiles() {
+      try {
+        return JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}");
+      } catch (e) {
+        return {};
+      }
+    }
+
+    function saveProfiles(map) {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(map));
+      } catch (e) {}
+    }
+
+    function refreshProfileDropdown(selectedName = "") {
+      const sel = document.getElementById("profileSelect");
+      const profiles = getProfiles();
+      const names = Object.keys(profiles);
+      sel.innerHTML = `<option value="">-- Profilok (${names.length}) --</option>` +
+        names.map(n => `<option value="${escapeHtml(n)}" ${n === selectedName ? "selected" : ""}>${escapeHtml(n)}</option>`).join("");
+    }
+
+    function saveProfile() {
+      const name = (document.getElementById("companyName").value || "").trim();
+      if (!name) {
+        showToast("Adjon meg egy vállalatnevet a mentéshez!");
+        return;
+      }
+      const profiles = getProfiles();
+      profiles[name] = collectState();
+      saveProfiles(profiles);
+      refreshProfileDropdown(name);
+      showToast(`Profil elmentve: ${name}`);
+    }
+
+    function loadSelectedProfile() {
+      const name = document.getElementById("profileSelect").value;
+      if (!name) return;
+      const profiles = getProfiles();
+      if (profiles[name]) {
+        applyState(profiles[name]);
+        showToast(`Profil betöltve: ${name}`);
+      }
+    }
+
+    function renameSelectedProfile() {
+      const sel = document.getElementById("profileSelect");
+      const oldName = sel.value;
+      const newName = (document.getElementById("companyName").value || "").trim();
+      if (!oldName) {
+        showToast("Válasszon ki egy mentett profilt a listából!");
+        return;
+      }
+      if (!newName || newName === oldName) {
+        showToast("Írja be az új vállalatnevet a Vállalat mezőbe, majd kattintson az Átnevez gombra!");
+        return;
+      }
+      const profiles = getProfiles();
+      if (profiles[oldName]) {
+        profiles[newName] = collectState();
+        delete profiles[oldName];
+        saveProfiles(profiles);
+        refreshProfileDropdown(newName);
+        updateHeaderSubtitle();
+        showToast(`Profil átnevezve: ${oldName} → ${newName}`);
+      }
+    }
+
+    function deleteSelectedProfile() {
+      const sel = document.getElementById("profileSelect");
+      const name = sel.value;
+      if (!name) {
+        showToast("Válasszon ki egy törlendő profilt!");
+        return;
+      }
+      const profiles = getProfiles();
+      delete profiles[name];
+      saveProfiles(profiles);
+      refreshProfileDropdown();
+      showToast(`Profil törölve: ${name}`);
+    }
+
+    // JSON Modal & File Handling
+    function openJsonModal() {
+      document.getElementById("jsonTextarea").value = JSON.stringify(collectState(), null, 2);
+      document.getElementById("jsonModal").classList.add("open");
+    }
+
+    function closeJsonModal() {
+      document.getElementById("jsonModal").classList.remove("open");
+    }
+
+    function downloadJsonFile() {
+      const comp = (document.getElementById("companyName").value || "SOMEX").replace(/[^a-zA-Z0-9áéíóöőúüűÁÉÍÓÖŐÚÜŰ_-]/g, "_");
+      const jsonStr = JSON.stringify(collectState(), null, 2);
+      const blob = new Blob([jsonStr], { type: "application/json;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `vertex_controlling_${comp}.json`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast("JSON munkamenet fájl letöltve!");
+    }
+
+    function handleJsonFileUpload(event) {
+      const file = event.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = e => {
+        try {
+          const parsed = JSON.parse(e.target.result);
+          document.getElementById("jsonTextarea").value = JSON.stringify(parsed, null, 2);
+          applyState(parsed);
+          closeJsonModal();
+          showToast(`JSON fájl sikeresen visszatöltve: ${file.name}`);
+        } catch (err) {
+          showToast("Hibás JSON fájl formátum!");
+        }
+      };
+      reader.readAsText(file, "UTF-8");
+      event.target.value = "";
+    }
+
+    function copyJsonToClipboard() {
+      const ta = document.getElementById("jsonTextarea");
+      ta.select();
+      document.execCommand("copy");
+      showToast("JSON adatfolyam a vágólapra másolva!");
+    }
+
+    function importJsonFromModal() {
+      try {
+        const parsed = JSON.parse(document.getElementById("jsonTextarea").value);
+        applyState(parsed);
+        closeJsonModal();
+        showToast("JSON munkamenet sikeresen betöltve!");
+      } catch (e) {
+        showToast("Érvénytelen JSON szintaxis!");
+      }
+    }
+
+    // ========================================================================
+    // CSV EXPORT & STANDALONE HTML DOWNLOAD
+    // ========================================================================
+    function downloadCsvRows(rows, filename) {
+      const csvContent = "\uFEFF" + rows.map(r => r.map(c => `"${String(c).replace(/"/g, '""')}"`).join(";")).join("\n");
+      const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }
+
+    function extractSectionRows(sec) {
+      const rows = [];
+      const title = sec.querySelector("h2")?.textContent || sec.id;
+      rows.push([title]);
+      sec.querySelectorAll("table").forEach(tbl => {
+        tbl.querySelectorAll("tr").forEach(tr => {
+          const cells = Array.from(tr.querySelectorAll("th, td"))
+            .filter(td => !td.classList.contains("no-print"))
+            .map(td => {
+              const inp = td.querySelector("input, select");
+              return inp ? inp.value : td.textContent.trim().replace(/\s+/g, " ");
+            });
+          if (cells.length) rows.push(cells);
+        });
+        rows.push([]);
+      });
+      if (sec.id === "mod6") {
+        rows.push(["Csoport", "Mutató megnevezése", "Képlet", "Eredmény"]);
+        mod6ExportSnapshot.forEach(item => {
+          rows.push([item.group, item.name, item.formula, item.value]);
+        });
+        rows.push([]);
+      }
+      return rows;
+    }
+
+    function exportActiveModuleCSV() {
+      const activeSec = document.querySelector(".module-section.active");
+      if (!activeSec) return exportAllCSV();
+      const compName = document.getElementById("companyName").value || "SOMEX_Ipari_Kft";
+      const rows = [
+        ["Rendszer", "Vertex Controlling — Készítette: Vertex & Cyber Gojzu"],
+        ["Vállalat", compName],
+        ["Pénznem", currentCurrency],
+        ["Export időpontja", new Date().toLocaleString("hu-HU")],
+        [],
+        ...extractSectionRows(activeSec)
+      ];
+      downloadCsvRows(rows, `vertex_${activeSec.id}_${compName.replace(/[^a-zA-Z0-9áéíóöőúüűÁÉÍÓÖŐÚÜŰ_-]/g, "_")}.csv`);
+      showToast("Aktuális modul CSV exportálva!");
+    }
+
+    function exportAllCSV() {
+      const compName = document.getElementById("companyName").value || "SOMEX_Ipari_Kft";
+      const rows = [
+        ["Rendszer", "Vertex Controlling — Készítette: Vertex & Cyber Gojzu"],
+        ["Vállalat", compName],
+        ["Pénznem", currentCurrency],
+        ["Export időpontja", new Date().toLocaleString("hu-HU")],
+        []
+      ];
+      document.querySelectorAll(".module-section").forEach(sec => {
+        rows.push(...extractSectionRows(sec));
+      });
+      downloadCsvRows(rows, `vertex_osszesitett_${compName.replace(/[^a-zA-Z0-9áéíóöőúüűÁÉÍÓÖŐÚÜŰ_-]/g, "_")}.csv`);
+      showToast("Összesített vállalati CSV exportálva!");
+    }
+
+    function downloadStandaloneHTML() {
+      const htmlContent = "<!DOCTYPE html>\n" + document.documentElement.outerHTML;
+      const blob = new Blob([htmlContent], { type: "text/html;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "Vertex_Controlling_Vertex_CyberGojzu.html";
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast("Önálló .HTML fájl letöltve!");
+    }
+
+    function recalculateAll() {
+      calcMod1();
+      calcMod2();
+      calcMod3();
+      calcMod4();
+      calcMod5();
+      calcMod6();
+    }
+
+    // ========================================================================
+    // INITIALIZE DEFAULT STATE & PRELOAD SOMEX IPARI KFT. PROFILE
+    // ========================================================================
+    window.addEventListener("DOMContentLoaded", () => {
+      mod2Operations = DEFAULT_MOD2_OPS.map(o => ({ ...o }));
+      renderMod2Ops();
+
+      mod4Products = [
+        { name: "K termék", hours: 70, rate: 2400, price: 195, directCost: 140 },
+        { name: "L termék", hours: 87, rate: 950, price: 570, directCost: 400 },
+        { name: "M termék", hours: 70, rate: 600, price: 590, directCost: 470 }
+      ];
+
+      mod5CostItems = [
+        { name: "1. Gyártás bérköltsége", varCost: 3500000, fixCost: 0, actualCost: 2800000 },
+        { name: "2. Kisegítő munkaerő", varCost: 500000, fixCost: 300000, actualCost: 750000 },
+        { name: "3. Segédanyagok költsége", varCost: 300000, fixCost: 350000, actualCost: 675000 },
+        { name: "4. Energia költség", varCost: 600000, fixCost: 150000, actualCost: 660000 },
+        { name: "5. Javítási költségek", varCost: 300000, fixCost: 300000, actualCost: 470000 },
+        { name: "6. Kalkulált értékcsökkenés", varCost: 0, fixCost: 800000, actualCost: 800000 },
+        { name: "7. Kalkulált bér díj", varCost: 0, fixCost: 300000, actualCost: 300000 }
+      ];
+
+      recalculateAll();
+
+      // Előre feltöltött SOMEX Ipari Kft. profil mentése localStorage-ba
+      const existingProfiles = getProfiles();
+      if (!existingProfiles["SOMEX Ipari Kft."]) {
+        existingProfiles["SOMEX Ipari Kft."] = collectState();
+        saveProfiles(existingProfiles);
+      }
+      refreshProfileDropdown("SOMEX Ipari Kft.");
+    });
+  </script>
+</body>
+</html>
